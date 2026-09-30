@@ -23,6 +23,7 @@ function mergeInventory(existingHulls, existingItems, parsedItems) {
   for (const it of [...(existingHulls || []), ...(existingItems || [])]) {
     if (it.type_id == null) continue;
     byId.set(String(it.type_id), { ...it, quantity: Number(it.quantity) || 0 });
+    if (it.locations) byId.get(String(it.type_id)).locations = it.locations.map((l) => ({ ...l }));
   }
   const existingIds = new Set(byId.keys());
 
@@ -33,13 +34,16 @@ function mergeInventory(existingHulls, existingItems, parsedItems) {
     const cur = byId.get(id);
     if (cur) {
       cur.quantity += qty;
+      if (it.locations?.length) cur.locations = addLocations(cur.locations, it.locations);
     } else {
-      byId.set(id, {
+      const added = {
         type_id: it.type_id,
         name: it.name,
         quantity: qty,
         category_id: it.category_id ?? null,
-      });
+      };
+      if (it.locations?.length) added.locations = it.locations.map((l) => ({ ...l }));
+      byId.set(id, added);
     }
   }
 
@@ -66,6 +70,66 @@ function mergeInventory(existingHulls, existingItems, parsedItems) {
     newTypes,
     updatedTypes,
   };
+}
+
+/**
+ * Sum two per-division breakdowns ([{name, quantity}]) by division name,
+ * returning a new array. Neither input is mutated.
+ */
+function addLocations(base, extra) {
+  const out = (base || []).map((l) => ({ ...l }));
+  for (const l of extra || []) {
+    const hit = out.find((o) => o.name === l.name);
+    if (hit) hit.quantity += l.quantity;
+    else out.push({ ...l });
+  }
+  return out;
+}
+
+/**
+ * Corp hangar contents for the selected divisions, collapsed to one row per
+ * type_id. Hulls also carry `locations` — [{name, quantity}] per division, in
+ * hangar order — so the Contracts tab can say where each one sits. Modules skip
+ * the breakdown: nothing shows it, and it would bloat the saved/pushed inventory.
+ */
+function collapseHangarItems(hangars, selectedFlags) {
+  const selected = new Set((selectedFlags || []).map(canonicalHangarFlag));
+  const byId = new Map();
+  for (const h of hangars || []) {
+    if (!selected.has(canonicalHangarFlag(h.flag))) continue;
+    for (const it of h.items || []) {
+      const id = String(it.type_id);
+      const qty = Number(it.quantity) || 0;
+      let row = byId.get(id);
+      if (!row) {
+        row = { ...it, quantity: 0 };
+        if (it.category_id === ACQ_HULL_CATEGORY_ID) row.locations = [];
+        byId.set(id, row);
+      }
+      row.quantity += qty;
+      if (row.locations) {
+        const loc = row.locations.find((l) => l.name === h.name);
+        if (loc) loc.quantity += qty;
+        else row.locations.push({ name: h.name, quantity: qty });
+      }
+    }
+  }
+  return [...byId.values()];
+}
+
+/**
+ * "Corp Hangar 2 ×2 · Corp Hangar 5 ×1" for a stored hull row. Quantity the
+ * breakdown doesn't account for (pasted hulls, or hulls added after the last
+ * corp import) is shown as unknown rather than dropped. '' when the hull has no
+ * location data at all.
+ */
+function formatHullLocations(hull) {
+  const locs = hull?.locations;
+  if (!locs?.length) return '';
+  const parts = locs.map((l) => `${l.name} ×${l.quantity}`);
+  const unknown = (Number(hull.quantity) || 0) - locs.reduce((n, l) => n + l.quantity, 0);
+  if (unknown > 0) parts.push(`Unknown location ×${unknown}`);
+  return parts.join(' · ');
 }
 
 /** Split a flat parsed list into hulls vs. modules, the plain (replace) partition. */
@@ -344,6 +408,6 @@ if (typeof module !== 'undefined' && module.exports) {
     mergeInventory, splitInventory, formatJaniceExport, ACQ_HULL_CATEGORY_ID,
     ACQ_MARKET_THRESHOLD, ACQ_MODES, buildPool, fitModuleUnits, evaluateBuild,
     planAcquisitions, buildTargets, computeShoppingGap,
-    canonicalHangarFlag, filterItemsByHangar,
+    canonicalHangarFlag, filterItemsByHangar, collapseHangarItems, formatHullLocations,
   };
 }

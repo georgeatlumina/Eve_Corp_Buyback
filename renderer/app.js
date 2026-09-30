@@ -4297,7 +4297,7 @@ function renderContractsDashboard(payload) {
   } else {
     // Snapshot, not live: computed once per dashboard render (Scan, or
     // alliance-toggle switch), matching every other number on the bar.
-    quotas.forEach((q, i) => root.appendChild(renderQuotaBar(q, i, acqHullCountFor(q.ship_type_id))));
+    quotas.forEach((q, i) => root.appendChild(renderQuotaBar(q, i, acqHullCountFor(q.ship_type_id), acqHullLocationsFor(q.ship_type_id))));
     sortQuotaDashboard();
   }
 
@@ -4474,7 +4474,7 @@ function shipTechTier(shipName) {
   return null;
 }
 
-function renderQuotaBar(q, priority = 0, hullCount = 0) {
+function renderQuotaBar(q, priority = 0, hullCount = 0, hullLocations = '') {
   const required = Number(q.required) || 0;
   const available = Number(q.available) || 0;
   const missing = Number(q.missing) || 0;
@@ -4517,6 +4517,10 @@ function renderQuotaBar(q, priority = 0, hullCount = 0) {
         <span class="quota-expand-label">Bare hulls in Acquisitions</span>
         <span class="quota-hull-count muted">${hullCount}</span>
       </div>
+      ${hullLocations ? `<div class="quota-expand-row">
+        <span class="quota-expand-label">Located in</span>
+        <span class="quota-hull-locations muted">${escapeHtml(hullLocations)}</span>
+      </div>` : ''}
     </div>
   `;
 
@@ -4972,6 +4976,13 @@ function acqHullCountFor(typeId) {
   const key = String(typeId);
   const row = acquisitionsHulls.find((h) => String(h.type_id) === key);
   return row ? Number(row.quantity) || 0 : 0;
+}
+
+// Which corp hangar division(s) hold the bare hulls of a given type, per the
+// last corp import — '' when unknown (pasted inventory, or never imported).
+function acqHullLocationsFor(typeId) {
+  const key = String(typeId);
+  return formatHullLocations(acquisitionsHulls.find((h) => String(h.type_id) === key));
 }
 
 async function acquisitionsLoad() {
@@ -5932,25 +5943,18 @@ async function acqLoadCorpInventory(root, statusEl, hullsEl, itemsEl) {
 
   const applyCorpItems = async (mode) => {
     const flags = getSelectedFlags();
-    const allItems = filterItemsByHangar(hangars, flags);
+    // One row per type_id; hulls carry the hangar division(s) they sit in.
+    const allItems = collapseHangarItems(hangars, flags);
     if (!allItems.length) { statusEl.textContent = 'No items in the selected hangars.'; return; }
-    const hulls = allItems.filter((i) => i.category_id === 6);
-    const items = allItems.filter((i) => i.category_id !== 6);
     if (mode === 'replace') {
-      acquisitionsHulls = hulls;
-      acquisitionsItems = items;
+      const split = splitInventory(allItems);
+      acquisitionsHulls = split.hulls;
+      acquisitionsItems = split.items;
     } else {
-      // Merge: sum quantities for existing type_ids
-      for (const incoming of hulls) {
-        const existing = acquisitionsHulls.find((h) => h.type_id === incoming.type_id);
-        if (existing) existing.quantity += incoming.quantity;
-        else acquisitionsHulls.push({ ...incoming });
-      }
-      for (const incoming of items) {
-        const existing = acquisitionsItems.find((i) => i.type_id === incoming.type_id);
-        if (existing) existing.quantity += incoming.quantity;
-        else acquisitionsItems.push({ ...incoming });
-      }
+      // Merge: sum quantities (and per-division breakdowns) for existing type_ids
+      const merged = mergeInventory(acquisitionsHulls, acquisitionsItems, allItems);
+      acquisitionsHulls = merged.hulls;
+      acquisitionsItems = merged.items;
     }
     await acquisitionsSave();
     renderAcquisitionsResults(hullsEl, itemsEl);

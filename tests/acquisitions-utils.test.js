@@ -591,3 +591,104 @@ describe('filterItemsByHangar', () => {
     expect(filterItemsByHangar(hangars, null)).toEqual([]);
   });
 });
+
+// ── hull locations (collapseHangarItems / mergeInventory / formatHullLocations) ─
+
+const { collapseHangarItems, formatHullLocations } = require('../renderer/acquisitions-utils');
+
+describe('collapseHangarItems', () => {
+  const hangars = [
+    { flag: 'CorpSAG1', name: 'Corp Hangar 1', items: [
+      { type_id: 100, name: 'Ferox', quantity: 2, category_id: 6 },
+      { type_id: 34, name: 'Tritanium', quantity: 500, category_id: 4 },
+    ] },
+    { flag: 'CorpSAG2', name: 'Corp Hangar 2', items: [
+      { type_id: 100, name: 'Ferox', quantity: 1, category_id: 6 },
+      { type_id: 34, name: 'Tritanium', quantity: 50, category_id: 4 },
+    ] },
+    { flag: 'CorpSAG3', name: 'Corp Hangar 3', items: [{ type_id: 100, name: 'Ferox', quantity: 9, category_id: 6 }] },
+  ];
+
+  test('sums a type across selected hangars into one row', () => {
+    const out = collapseHangarItems(hangars, ['CorpSAG1', 'CorpSAG2']);
+    const ferox = out.find((i) => i.type_id === 100);
+    expect(out.filter((i) => i.type_id === 100)).toHaveLength(1);
+    expect(ferox.quantity).toBe(3);
+  });
+
+  test('hulls carry a per-division breakdown, unselected hangars excluded', () => {
+    const ferox = collapseHangarItems(hangars, ['CorpSAG1', 'CorpSAG2']).find((i) => i.type_id === 100);
+    expect(ferox.locations).toEqual([
+      { name: 'Corp Hangar 1', quantity: 2 },
+      { name: 'Corp Hangar 2', quantity: 1 },
+    ]);
+  });
+
+  test('non-hull items get no breakdown', () => {
+    const trit = collapseHangarItems(hangars, ['CorpSAG1', 'CorpSAG2']).find((i) => i.type_id === 34);
+    expect(trit.quantity).toBe(550);
+    expect(trit.locations).toBeUndefined();
+  });
+
+  test('handles missing inputs', () => {
+    expect(collapseHangarItems(null, ['CorpSAG1'])).toEqual([]);
+    expect(collapseHangarItems(hangars, null)).toEqual([]);
+  });
+});
+
+describe('mergeInventory with hull locations', () => {
+  test('adding located hulls onto a located hull merges the breakdowns', () => {
+    const existing = [{ type_id: 100, name: 'Ferox', quantity: 2, category_id: 6,
+      locations: [{ name: 'Corp Hangar 1', quantity: 2 }] }];
+    const parsed = [{ type_id: 100, name: 'Ferox', quantity: 3, category_id: 6,
+      locations: [{ name: 'Corp Hangar 1', quantity: 1 }, { name: 'Corp Hangar 2', quantity: 2 }] }];
+    const { hulls } = mergeInventory(existing, [], parsed);
+    expect(hulls[0].quantity).toBe(5);
+    expect(hulls[0].locations).toEqual([
+      { name: 'Corp Hangar 1', quantity: 3 },
+      { name: 'Corp Hangar 2', quantity: 2 },
+    ]);
+  });
+
+  test('a new located hull keeps its breakdown', () => {
+    const parsed = [{ type_id: 100, name: 'Ferox', quantity: 1, category_id: 6,
+      locations: [{ name: 'Corp Hangar 2', quantity: 1 }] }];
+    expect(mergeInventory([], [], parsed).hulls[0].locations).toEqual([{ name: 'Corp Hangar 2', quantity: 1 }]);
+  });
+
+  test('pasted hulls without locations leave existing breakdown intact', () => {
+    const existing = [{ type_id: 100, name: 'Ferox', quantity: 2, category_id: 6,
+      locations: [{ name: 'Corp Hangar 1', quantity: 2 }] }];
+    const parsed = [{ type_id: 100, name: 'Ferox', quantity: 4, category_id: 6 }];
+    const { hulls } = mergeInventory(existing, [], parsed);
+    expect(hulls[0].quantity).toBe(6);
+    expect(hulls[0].locations).toEqual([{ name: 'Corp Hangar 1', quantity: 2 }]);
+  });
+
+  test('does not mutate the input breakdown', () => {
+    const loc = [{ name: 'Corp Hangar 1', quantity: 2 }];
+    const existing = [{ type_id: 100, name: 'Ferox', quantity: 2, category_id: 6, locations: loc }];
+    mergeInventory(existing, [], [{ type_id: 100, quantity: 1, category_id: 6,
+      locations: [{ name: 'Corp Hangar 1', quantity: 1 }] }]);
+    expect(loc).toEqual([{ name: 'Corp Hangar 1', quantity: 2 }]);
+  });
+});
+
+describe('formatHullLocations', () => {
+  test('lists divisions with quantities', () => {
+    expect(formatHullLocations({ quantity: 3, locations: [
+      { name: 'Corp Hangar 2', quantity: 2 }, { name: 'Corp Hangar 5', quantity: 1 },
+    ] })).toBe('Corp Hangar 2 ×2 · Corp Hangar 5 ×1');
+  });
+
+  test('quantity not accounted for by a division shows as unknown location', () => {
+    expect(formatHullLocations({ quantity: 6, locations: [{ name: 'Corp Hangar 1', quantity: 2 }] }))
+      .toBe('Corp Hangar 1 ×2 · Unknown location ×4');
+  });
+
+  test('empty string when no location data', () => {
+    expect(formatHullLocations({ quantity: 3 })).toBe('');
+    expect(formatHullLocations({ quantity: 3, locations: [] })).toBe('');
+    expect(formatHullLocations(null)).toBe('');
+  });
+});
