@@ -1,4 +1,4 @@
-# v3.12.12 — Corp inventory that sees fitted ships, and clearer Acquisitions numbers
+# v3.12.13 — Corp inventory that sees fitted ships, and clearer Acquisitions numbers
 
 ## Fix — corp inventory now counts modules fitted to your ships
 

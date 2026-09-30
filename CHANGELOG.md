@@ -4,7 +4,7 @@ Full release history. The GitHub **release page** for each version shows only
 that version's notes (built from `RELEASE_NOTES.md`, which is replaced each
 release); this file keeps the running history.
 
-## v3.12.12 — Corp inventory that sees fitted ships, and clearer Acquisitions numbers
+## v3.12.13 — Corp inventory that sees fitted ships, and clearer Acquisitions numbers
 
 **Fix — corp inventory counts modules fitted to hangared ships.** Acquisitions' "Corp inventory" and the
 Stockpile's "Scan corp hangars" matched hangar contents by a flat location check, which dropped anything
@@ -23,6 +23,14 @@ NPC stations are unaffected.
 
 **Fix — stale market snapshot.** Analyse Hulls could reuse an in-memory market snapshot past the server's
 5-minute cache TTL and report an item as buyable on an order that had already expired. It now re-fetches.
+
+## v3.12.12 — Fixes the wallet division dropdowns
+
+**Fix — renaming a corp wallet division didn't update the two dropdowns beneath it.** The *Buyback wallet*
+and *Moon wallet* pickers kept offering the old names until a save and reload, so right after renaming the
+very lists you'd use to pick them were stale. They now follow what you type, keeping the current
+selections. Same fix covers the quieter half: clearing a name shows "Division 4" straight away rather than
+the name that used to be saved.
 
 ## v3.12.11 — Stockpile targets, and a config fix worth knowing about
 
