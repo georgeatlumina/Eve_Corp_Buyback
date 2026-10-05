@@ -6072,11 +6072,17 @@ function renderAcquisitionsTab() {
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem">
       <div>
-        <h3 style="margin:0 0 0.5rem">Hulls</h3>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin:0 0 0.5rem">
+          <h3 style="margin:0">Hulls</h3>
+          <button id="acq-copy-hulls" class="btn" title="Copy hulls as Janice-format text">Copy</button>
+        </div>
         <div id="acq-hulls-table"></div>
       </div>
       <div>
-        <h3 style="margin:0 0 0.5rem">Modules &amp; Ammo</h3>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin:0 0 0.5rem">
+          <h3 style="margin:0">Modules &amp; Ammo</h3>
+          <button id="acq-copy-items" class="btn" title="Copy modules &amp; ammo as Janice-format text">Copy</button>
+        </div>
         <div id="acq-items-table"></div>
       </div>
     </div>
@@ -6150,6 +6156,20 @@ function renderAcquisitionsTab() {
       setTimeout(() => { statusEl.textContent = ''; }, 2000);
     });
   });
+  for (const [id, label, getList] of [
+    ['#acq-copy-hulls', 'Hulls', () => formatJaniceExport(acquisitionsHulls, [])],
+    ['#acq-copy-items', 'Modules & ammo', () => formatJaniceExport([], acquisitionsItems)],
+  ]) {
+    root.querySelector(id).addEventListener('click', async () => {
+      const text = getList();
+      if (!text) { statusEl.textContent = `${label}: nothing to copy.`; return; }
+      try {
+        await navigator.clipboard.writeText(text);
+        statusEl.textContent = `${label} copied to clipboard.`;
+      } catch { statusEl.textContent = 'Copy failed.'; }
+      setTimeout(() => { statusEl.textContent = ''; }, 2000);
+    });
+  }
   root.querySelector('#acq-corp-load').addEventListener('click', () => acqLoadCorpInventory(root, statusEl, hullsEl, itemsEl));
   root.querySelector('#acq-push-inventory')?.addEventListener('click', async () => {
     const btn = root.querySelector('#acq-push-inventory');
