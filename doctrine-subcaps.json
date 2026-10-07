@@ -728,6 +728,28 @@
       "hull_type_id": 12017,
       "url": "https://auth.navaldefence.org/fittings/fit/128/",
       "eft": "[Devoter,  Navy Tackle Mk3]\n\nImperial Navy 1600mm Steel Plates\nImperial Navy 1600mm Steel Plates\nMultispectrum Energized Membrane II\nCentum C-Type Thermal Energized Membrane\nCoreli A-Type Thermal Coating\nCorelum C-Type Kinetic Energized Membrane\nCentum B-Type EM Energized Membrane\n\n50MN Quad LiF Restrained Microwarpdrive\nSmall F-RX Compact Capacitor Booster\nSensor Booster II\n\nCynosural Field Generator I\n125mm Gatling AutoCannon I\nM-36 Enduring Warp Disruption Field Generator\nM-36 Enduring Warp Disruption Field Generator\nM-36 Enduring Warp Disruption Field Generator\n\nMedium Trimark Armor Pump II\nMedium Trimark Armor Pump II\n\n\n\n\n\nWarrior II x5\nHornet EC-300 x5\n\n\nNavy Cap Booster 400 x21\nNanite Repair Paste x300\nEMP S x1000\nECCM Script x1\nScan Resolution Script x1\nTargeting Range Script x1\nFocused Warp Disruption Script x3\nFocused Warp Scrambling Script x3\nLiquid Ozone x250\n10MN Afterburner II x1"
+    },
+    {
+      "id": 186,
+      "doctrine": "(unknown - added manually)",
+      "doctrine_id": null,
+      "category": null,
+      "name": "Roam Kite Mk1",
+      "hull": "Condor",
+      "hull_type_id": 583,
+      "url": "https://auth.navaldefence.org/fittings/fit/186/",
+      "eft": "[Condor, Roam Kite Mk1]\n\nMicro Auxiliary Power Core I\nNanofiber Internal Structure II\n\n5MN Y-T8 Compact Microwarpdrive\nFaint Scoped Warp Disruptor\nTracking Disruptor I\nMedium Shield Extender I\n\nArbalest Compact Light Missile Launcher\nArbalest Compact Light Missile Launcher\nArbalest Compact Light Missile Launcher\n\nSmall Warhead Calefaction Catalyst I\nSmall Polycarbon Engine Housing I\nSmall Warhead Rigor Catalyst I\n\n\n\n\n\n\n\nCaldari Navy Scourge Light Missile x500\nCaldari Navy Inferno Light Missile x500\nOptimal Range Disruption Script x1\nTracking Speed Disruption Script x1\nCaldari Navy Nova Light Missile x500\nCaldari Navy Mjolnir Light Missile x500\nNanite Repair Paste x50\n"
+    },
+    {
+      "id": 109,
+      "doctrine": "(unknown - added manually)",
+      "doctrine_id": null,
+      "category": null,
+      "name": "Osprey Fixit Mk2",
+      "hull": "Osprey",
+      "hull_type_id": 620,
+      "url": "https://auth.navaldefence.org/fittings/fit/109/",
+      "eft": "[Osprey,   Osprey Fixit Mk2 ]\n\nMark I Compact Reactor Control Unit\nMark I Compact Reactor Control Unit\nInertial Stabilizers II\n\n10MN Y-S8 Compact Afterburner\nCompact EM Shield Amplifier\nCompact Thermal Shield Amplifier\nSmall F-S9 Regolith Compact Shield Extender\n\nLarge Inductive Compact Remote Capacitor Transmitter\nLarge Murky Compact Remote Shield Booster\nLarge Murky Compact Remote Shield Booster\nLarge Murky Compact Remote Shield Booster\nMedium Murky Compact Remote Shield Booster\n\nMedium Ancillary Current Router I\nMedium Ancillary Current Router I\nMedium Ancillary Current Router I\n\n\n\n\n\n\n\n"
     }
   ]
 }
