@@ -27,7 +27,23 @@
   // Build the doctrine item set from the Market Readiness scan.
   //   byName    Map(normName -> canonical display name)
   //   hullNames Set(normName) — the hulls, so they can be excluded on request
-  function doctrineSet() {
+  //   quotaOnly  when true, only fits whose hull has a configured quota (required > 0)
+  //              contribute — matched by hull type id, else by hull name.
+  function doctrineSet(quotaOnly) {
+    let quotaTids = null;
+    let quotaNames = null;
+    if (quotaOnly) {
+      quotaTids = new Set();
+      quotaNames = new Set();
+      let quotas = [];
+      try { quotas = (typeof collectQuotas === 'function') ? collectQuotas() : []; } catch (_) { quotas = []; }
+      for (const q of quotas) {
+        if (!(Number(q.required) > 0)) continue;
+        if (q.ship_type_id) quotaTids.add(Number(q.ship_type_id));
+        const n = norm(q.ship_name || q.name);
+        if (n) quotaNames.add(n);
+      }
+    }
     const byName = new Map();
     const hullNames = new Set();
     let fitCount = 0;
@@ -38,6 +54,7 @@
       scannedAt = scan.scannedAt || null;
       for (const f of Object.values(scan.fits)) {
         if (!f || f.error || !Array.isArray(f.items)) continue;
+        if (quotaOnly && !(quotaTids.has(Number(f.hullTypeId)) || quotaNames.has(norm(f.hullName)))) continue;
         fitCount += 1;
         for (const it of f.items) {
           const key = norm(it.name);
@@ -116,10 +133,14 @@
     } catch (_) { return false; }
   }
 
+  function quotaOnly() {
+    return !!$('#module-sorter-quota-only')?.checked;
+  }
+
   function renderSource() {
     const el = $('#module-sorter-source');
     if (!el) return;
-    const set = doctrineSet();
+    const set = doctrineSet(quotaOnly());
     if (!set.itemCount) {
       const scanning = (function () { try { return !!readinessState.scanning; } catch (_) { return false; } })();
       el.innerHTML = scanning
@@ -131,7 +152,7 @@
       return;
     }
     const when = set.scannedAt ? new Date(set.scannedAt).toLocaleString() : 'unknown time';
-    el.textContent = `Doctrine set: ${set.itemCount} unique item(s) across ${set.fitCount} fit(s) · scanned ${when}.`;
+    el.textContent = `Doctrine set: ${set.itemCount} unique item(s) across ${set.fitCount} fit(s)${quotaOnly() ? ' with a quota' : ''} · scanned ${when}.`;
   }
 
   // First-run convenience: if this machine has never captured a readiness scan,
@@ -162,7 +183,7 @@
   }
 
   function sort() {
-    const set = doctrineSet();
+    const set = doctrineSet(quotaOnly());
     const excludeHulls = !!$('#module-sorter-exclude-hulls')?.checked;
     const items = parseInventory($('#module-sorter-input')?.value || '');
     const agg = aggregate(items, set.byName);
@@ -220,6 +241,7 @@
     $('#btn-module-sorter-sort')?.addEventListener('click', sort);
     $('#module-sorter-input')?.addEventListener('input', sort);
     $('#module-sorter-exclude-hulls')?.addEventListener('change', sort);
+    $('#module-sorter-quota-only')?.addEventListener('change', () => { renderSource(); sort(); });
     $('#btn-module-sorter-clear')?.addEventListener('click', () => {
       $('#module-sorter-input').value = '';
       sort();
