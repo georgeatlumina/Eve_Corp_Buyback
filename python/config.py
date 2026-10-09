@@ -190,6 +190,8 @@ DEFAULTS = {
     #   'panel'  -> dockable side panel with a pop-out button (same window)
     #   'window' -> straight into its own window
     'link_open_mode': 'panel',
+    # Keep the main window above other apps (applied by Electron on load/save).
+    'always_on_top': False,
     # Contracts page settings.
     'home_structure_id': 0,
     'corp_hangar_structure_id': 0,

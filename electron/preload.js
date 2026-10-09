@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('api', {
   popOutTab: (tab, opts) => ipcRenderer.invoke('pop-out-tab', tab, opts),
   openOverlay: () => ipcRenderer.invoke('overlay:open'),
   pinWindow: (on) => ipcRenderer.invoke('popout:pin', on),
+  setAlwaysOnTop: (on) => ipcRenderer.invoke('app:always-on-top', on),
   pickSound: () => ipcRenderer.invoke('smt:pick-sound'),
   alertsChanged: () => ipcRenderer.send('smt:alerts-changed'),
   watchlistChanged: () => ipcRenderer.send('smt:watchlist-changed'),

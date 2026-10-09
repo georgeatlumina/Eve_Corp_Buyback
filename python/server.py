@@ -211,6 +211,7 @@ class ConfigUpdate(BaseModel):
     srp_reject_subject: Optional[str] = None
     srp_reject_body: Optional[str] = None
     link_open_mode: Optional[str] = None
+    always_on_top: Optional[bool] = None
     home_structure_id: Optional[int] = None
     corp_hangar_structure_id: Optional[int] = None
     home_region_id: Optional[int] = None

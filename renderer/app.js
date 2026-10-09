@@ -723,6 +723,9 @@ async function loadConfig() {
   };
   if ($('#srp-reject-subject')) $('#srp-reject-subject').value = srpRejectTemplate.subject;
   if ($('#srp-reject-body')) $('#srp-reject-body').value = srpRejectTemplate.body;
+  // Always-on-top (Config tab); default off.
+  if ($('#always-on-top')) $('#always-on-top').checked = !!cfg.always_on_top;
+  try { window.api?.setAlwaysOnTop?.(!!cfg.always_on_top); } catch (_) {}
   // Link-open mode (Config tab).
   linkOpenMode = cfg.link_open_mode === 'window' ? 'window' : 'panel';
   if ($('#link-open-mode')) $('#link-open-mode').value = linkOpenMode;
@@ -866,6 +869,7 @@ function collectConfigForm() {
     janice_market: $('#janice-market').value,
     janice_api_key: fd.get('janice_api_key'),
     link_open_mode: $('#link-open-mode')?.value || 'panel',
+    always_on_top: $('#always-on-top')?.checked || false,
     moon_market: $('#moon-market').value,
     moon_ore_refining_efficiency: parseFloat(fd.get('moon_ore_refining_efficiency')) || 0.78,
     non_moon_ore_refining_efficiency: parseFloat(fd.get('non_moon_ore_refining_efficiency')) || 0.78,
@@ -894,6 +898,11 @@ function collectConfigForm() {
     acq_shopping_max_isk_gap: parseFloat(fd.get('acq_shopping_max_isk_gap')) || 500_000_000,
   };
 }
+
+// Apply the always-on-top toggle immediately (persisted when Config is saved).
+$('#always-on-top')?.addEventListener('change', (e) => {
+  try { window.api?.setAlwaysOnTop?.(e.target.checked); } catch (_) {}
+});
 
 async function saveConfig({ statusText = 'Saved.' } = {}) {
   const res = await fetch(`${API}/api/config`, {

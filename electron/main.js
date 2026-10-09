@@ -55,6 +55,12 @@ ipcMain.handle('pop-out-tab', (_event, tab, opts) => {
 // Keep a popped-out tab above other windows — the same "watch it while you fly"
 // job the overlay does, for a full tab. Scoped to the calling window, so each
 // pop-out pins independently.
+// Main-window always-on-top, driven by the Config tab toggle.
+ipcMain.handle('app:always-on-top', (_event, on) => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setAlwaysOnTop(!!on, 'screen-saver');
+  return !!on;
+});
+
 ipcMain.handle('popout:pin', (event, on) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (win && !win.isDestroyed()) win.setAlwaysOnTop(!!on, 'screen-saver');
