@@ -69,6 +69,24 @@ class TestLoadSaveMerge:
         assert 'not_a_real_setting' not in on_disk
 
 
+class TestCorpIdDefault:
+    def test_fresh_install_defaults_to_enra(self, cfg_path):
+        config, _ = cfg_path
+        assert config.load_config()['corp_id'] == config.ENRA_CORP_ID == 539000123
+
+    def test_a_saved_zero_falls_back_to_enra(self, cfg_path):
+        config, path = cfg_path
+        with open(path, 'w') as f:
+            json.dump({'corp_id': 0}, f)
+        assert config.load_config()['corp_id'] == 539000123
+
+    def test_a_saved_real_corp_id_is_kept(self, cfg_path):
+        config, path = cfg_path
+        with open(path, 'w') as f:
+            json.dump({'corp_id': 98000001}, f)
+        assert config.load_config()['corp_id'] == 98000001
+
+
 class TestHangarSelectionAllowPushDefault:
     def test_defaults_to_off(self, cfg_path):
         config, _ = cfg_path

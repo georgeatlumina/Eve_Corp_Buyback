@@ -150,15 +150,13 @@
       title: 'Doctrine Stock',
       intro: 'A read-only view of current doctrine hull stock and gaps at the home structure, published by alliance admins. Green = stocked, amber = partial, red = empty.',
       controls: [
-        ['NLDF (Main Alliance)', 'Shows the main alliance’s stock snapshot (default).'],
-        ['NLDO (Experimental)', 'Switches to the experimental alliance’s snapshot.'],
-        ['Refresh', 'Force-reloads the current alliance’s published snapshot from GitHub.'],
+        ['Refresh', 'Force-reloads ENRA’s published snapshot from GitHub.'],
         ['Sort (dropdown)', 'Order hulls by biggest gap (default), ship name, or priority.'],
         ['Only show gaps (checkbox)', 'Hides fully-stocked hulls so only shortfalls remain.'],
         ['Export gap CSV', 'Downloads a CSV of every hull with a missing quantity.'],
         ['Copy shopping list', 'Copies the short hulls as a “Ship xN” multibuy list.'],
       ],
-      workflow: ['Pick the alliance', 'Optionally tick Only show gaps and set the sort', 'Copy shopping list or Export gap CSV'],
+      workflow: ['Optionally tick Only show gaps and set the sort', 'Copy shopping list or Export gap CSV'],
     },
     readiness: {
       title: 'Market Readiness',

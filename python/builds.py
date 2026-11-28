@@ -27,7 +27,7 @@ MINE_CACHE_PATH = os.path.join(AUTH_DIR, 'builds_mine.json')
 # The directory of per-builder files inside the shared repo.
 STORE_DIR = 'builds'
 
-VALID_ALLIANCES = ('main', 'institute')
+VALID_ALLIANCES = ('main',)  # ENRA only; older 'institute' builds fold into it
 
 
 def _to_int(v, default=0):

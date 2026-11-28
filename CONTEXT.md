@@ -1,6 +1,6 @@
 # Project Context
 
-High-level orientation for the Naval Defence Alliance Management Tool. Read this first if you're
+High-level orientation for the ENRA (Endless Rain) Management Tool. Read this first if you're
 new to the repo. For the file/directory layout see [STRUCTURE.md](STRUCTURE.md).
 For a function-level map see [FUNCTIONS.md](FUNCTIONS.md). For user-facing
 usage and configuration see [README.md](README.md).
@@ -49,7 +49,7 @@ Buy / Split / Sell totals. Click-to-copy percentage chips (80 / 90 / 100 /
 110 / 120 %) sit next to every headline so the operator can grab "90 % of
 Jita buy" for a buyback contract in one click.
 
-A secondary feature scans corp doctrines from Alliance Auth (`auth.navaldefence.org`)
+A secondary feature scans corp doctrines from Alliance Auth (`auth.endlessrain.org`)
 and cross-references each fit against the corp market for stocking gaps. A
 **Sov** tab gives an at-a-glance read on alliance sovereignty (IHUBs, system
 jumps/kills, incursions) — built on top of public ESI endpoints, no auth
@@ -99,7 +99,7 @@ the **GPL v3**; see [NOTICE-fitting.md](NOTICE-fitting.md).
 
 ## Stakeholders & users
 
-- **Primary user:** Naval Defence Alliance leadership running buyback intake. Single-user
+- **Primary user:** ENRA leadership running buyback intake. Single-user
   desktop app; multi-user state lives in EVE/ESI and Janice, not locally.
 - **Author:** SushiandSushi (`georgeatlumina` on GitHub).
 - **Distribution:** signed-but-not-notarized macOS DMG and unsigned Windows
@@ -205,7 +205,7 @@ Streamed as Server-Sent-Events from `_validate_stream` in
 ### Doctrines & Market Readiness
 
 [electron/main.js](electron/main.js) opens a separate `BrowserWindow` against
-`auth.navaldefence.org` with a persistent session partition so login cookies
+`auth.endlessrain.org` with a persistent session partition so login cookies
 survive restarts. `ipcMain.handle('aa:fetch-html', ...)` lets the renderer
 fetch arbitrary AA paths through that session; HTML parsing happens entirely
 in [renderer/app.js](renderer/app.js) (`parseDoctrinesHtml`, `parseDoctrineDetail`,
@@ -281,7 +281,7 @@ and gaps, the Contracts scan **auto-publishes** its per-alliance quota results �
 `publishDoctrineStock` in [renderer/app.js](renderer/app.js) fires after each
 `done` event and POSTs the lean quota rows (name / ship / required / available /
 missing — no contract issuer or price data) to the sidecar, which writes
-`doctrine-stock/<main|institute>.json` into the **market-history GitHub repo**
+`doctrine-stock/main.json` (ENRA) into the **market-history GitHub repo**
 (reusing `market_history_repo_url` + its PATs; publish is gated on the Write PAT
 being present, so a non-admin scanning their own corp never pushes). The push is
 an idempotent overwrite (read sha → PUT).
@@ -315,8 +315,7 @@ market-history repo.
 
 **Build Planner** ([renderer/builds.js](renderer/builds.js)) lets an industry
 pilot plan manufacturing jobs. Each build is a **doctrine** (a dropdown from the
-published doctrine-stock, shown as "Ship — Doctrine"), an **alliance** (NLDF /
-NLDO), an **estimated completion date**, a **note**, and **one slot** holding the
+published doctrine-stock, shown as "Ship — Doctrine"), an **estimated completion date**, a **note**, and **one slot** holding the
 job's missing materials. The pilot clicks a paste box that opens a slide-in side
 drawer and pastes the in-game industry-job "missing materials" copy; it's parsed
 server-side (`POST /api/builds/parse`) into categorized `{name, type_id, qty,

@@ -1,4 +1,4 @@
-"""Tests for alliance-filtered contract scanning introduced in multi-alliance-contracts.
+"""Tests for alliance-filtered contract scanning (single alliance: ENRA, keyed 'main').
 
 Covers:
 - _scan_contracts_stream: alliance filter, quota-key selection, per-corp dedup
@@ -22,15 +22,14 @@ OTHER_CORP_ID = 1000002
 CHAR_ID = 9000001
 STRUCTURE_ID = 99000001
 ALLIANCE_ID_MAIN = 99011281
-ALLIANCE_ID_INSTITUTE = 99005443
 OTHER_ALLIANCE_ID = 99000999
 
 _BASE_CONFIG = {
     'home_structure_id': STRUCTURE_ID,
     'quotas': [{'ship_type_id': 123, 'required': 2, 'title_filter': ''}],
+    # Leftover from the old two-alliance (NLDF/NLDO) config: must be ignored.
     'quotas_institute': [{'ship_type_id': 456, 'required': 1, 'title_filter': ''}],
     'alliance_id_main': ALLIANCE_ID_MAIN,
-    'alliance_id_institute': ALLIANCE_ID_INSTITUTE,
 }
 
 
@@ -121,19 +120,6 @@ class TestScanContractsAllianceFilter:
         mocks['fetch_corp'].assert_not_called()
         assert any('skipping' in s for s in _steps(events))
 
-    def test_institute_processes_slot_in_institute_alliance(self):
-        from server import _scan_contracts_stream
-        with _patch_scan(char_alliance=ALLIANCE_ID_INSTITUTE) as mocks:
-            _collect(_scan_contracts_stream(alliance='institute'))
-        mocks['fetch_corp'].assert_called_once()
-
-    def test_institute_skips_slot_in_main_alliance(self):
-        from server import _scan_contracts_stream
-        with _patch_scan(char_alliance=ALLIANCE_ID_MAIN) as mocks:
-            events = _collect(_scan_contracts_stream(alliance='institute'))
-        mocks['fetch_corp'].assert_not_called()
-        assert any('skipping' in s for s in _steps(events))
-
     def test_skipped_slot_still_emits_done(self):
         from server import _scan_contracts_stream
         with _patch_scan(char_alliance=OTHER_ALLIANCE_ID) as mocks:
@@ -158,7 +144,7 @@ class TestScanContractsAllianceFilter:
 
 
 class TestScanContractsQuotaKeys:
-    def test_main_uses_quotas_not_quotas_institute(self):
+    def test_main_ignores_legacy_quotas_institute(self):
         from server import _scan_contracts_stream
         with _patch_scan(char_alliance=ALLIANCE_ID_MAIN) as mocks:
             events = _collect(_scan_contracts_stream(alliance='main'))
@@ -166,15 +152,6 @@ class TestScanContractsQuotaKeys:
         type_ids = {q['ship_type_id'] for q in quotas}
         assert 123 in type_ids
         assert 456 not in type_ids
-
-    def test_institute_uses_quotas_institute(self):
-        from server import _scan_contracts_stream
-        with _patch_scan(char_alliance=ALLIANCE_ID_INSTITUTE) as mocks:
-            events = _collect(_scan_contracts_stream(alliance='institute'))
-        quotas = _done(events)['payload']['quotas']
-        type_ids = {q['ship_type_id'] for q in quotas}
-        assert 456 in type_ids
-        assert 123 not in type_ids
 
     def test_all_defaults_to_quotas(self):
         from server import _scan_contracts_stream
@@ -293,10 +270,6 @@ class TestSold30dScanStream:
         mock_corp.assert_not_called()
         assert any('skipping' in s for s in _steps(events))
 
-    def test_institute_processes_slot_in_institute_alliance(self):
-        _, mock_corp, _ = self._run(alliance='institute', char_alliance=ALLIANCE_ID_INSTITUTE)
-        mock_corp.assert_called_once()
-
     def test_all_processes_regardless_of_alliance(self):
         _, mock_corp, _ = self._run(alliance='all', char_alliance=OTHER_ALLIANCE_ID)
         mock_corp.assert_called_once()
@@ -306,12 +279,6 @@ class TestSold30dScanStream:
         server._sold_contracts_cache.pop('main', None)
         self._run(alliance='main')
         assert 'main' in server._sold_contracts_cache
-
-    def test_cache_populated_for_institute_after_scan(self):
-        import server
-        server._sold_contracts_cache.pop('institute', None)
-        self._run(alliance='institute', char_alliance=ALLIANCE_ID_INSTITUTE)
-        assert 'institute' in server._sold_contracts_cache
 
     def test_done_event_has_sold_30d_per_quota(self):
         events, _, _ = self._run()
@@ -348,18 +315,17 @@ class TestSold30dScanStream:
         q123 = next(q for q in quotas if q['ship_type_id'] == 123)
         assert q123['sold_30d'] == 3
 
-    def test_institute_uses_quotas_institute_key(self):
+    def test_main_ignores_legacy_quotas_institute_key(self):
         items = [{'type_id': 456, 'quantity': 1, 'is_included': True}]
         events, _, _ = self._run(
-            alliance='institute',
-            char_alliance=ALLIANCE_ID_INSTITUTE,
+            alliance='main',
             corp_contracts=[_sold_contract()],
             items=items,
         )
         quotas = _done(events)['payload']['quotas']
         type_ids = {q['ship_type_id'] for q in quotas}
-        assert 456 in type_ids
-        assert 123 not in type_ids
+        assert 123 in type_ids
+        assert 456 not in type_ids
 
     def test_no_sold_contracts_emits_done_with_zero_counts(self):
         events, _, _ = self._run(corp_contracts=[])
@@ -433,11 +399,11 @@ class TestContractsSold30dEndpoint:
         server._contract_items_cache.pop(9005, None)
 
     def test_alliance_cache_isolation(self):
-        """Cache for 'main' does not affect lookup for 'institute'."""
+        """Cache for 'main' does not affect lookup for 'all'."""
         self._cache_rec(cid=9006, items=[{'type_id': 123, 'quantity': 1, 'is_included': True}])
         with patch('server.get_user_agent', return_value='ua'):
             from server import contracts_sold_30d
-            result = contracts_sold_30d(ship_type_id=123, alliance='institute')
+            result = contracts_sold_30d(ship_type_id=123, alliance='all')
         assert result == {'sold_30d': None}
 
 

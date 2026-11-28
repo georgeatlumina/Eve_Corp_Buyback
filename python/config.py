@@ -127,8 +127,11 @@ WALLET_DIVISION_LABELS = {
     '7': 'Command',
 }
 
+# EndlessRain [ENRA] — the corporation this build of the tool is set up for.
+ENRA_CORP_ID = 539000123
+
 DEFAULTS = {
-    'corp_id': 0,
+    'corp_id': ENRA_CORP_ID,
     'wallet_division_labels': WALLET_DIVISION_LABELS,
     # Which division the Buyback and Moon pages treat as *the* wallet — the tile
     # they highlight. Corp-specific for the same reason the labels are.
@@ -196,8 +199,6 @@ DEFAULTS = {
     'home_region_id': 0,
     # List of {name, ship_type_id, ship_name, required, title_filter}.
     'quotas': [],
-    # Institute (NLDF) doctrine quotas — same shape as quotas above.
-    'quotas_institute': [],
     # Material stockpile targets: [{name, type_id, target}]. Distinct from the
     # doctrine quotas above, which count hulls on contract — these count units
     # of a material the alliance wants on hand, and drive the Stockpile tab's
@@ -210,10 +211,9 @@ DEFAULTS = {
     # 0 / empty = fall back to the home structure and the shared selection.
     'stockpile_hangar_structure_id': 0,
     'stockpile_hangar_flags': [],
-    # EVE alliance IDs used to route contract scans per alliance.
-    # Set these in Config so the alliance selector knows which slots belong to which alliance.
+    # ENRA's EVE alliance ID. When set, an alliance='main' contract scan only
+    # uses authed slots whose character is in this alliance.
     'alliance_id_main': 0,
-    'alliance_id_institute': 0,
     # Optional alliance-wide quota distribution: admin hosts a JSON file
     # (GitHub Gist raw URL, raw.githubusercontent.com, or any reachable
     # https endpoint) and users sync from it. Auto-sync hits the URL once
@@ -327,6 +327,11 @@ def _fresh_default():
 
 def _migrate(cfg):
     """Bring older config shapes forward."""
+    # A blank/0 corp ID (never set, or cleared) means "use ENRA". A real ID the
+    # user saved is left alone.
+    if 'corp_id' in cfg and not cfg.get('corp_id'):
+        cfg['corp_id'] = ENRA_CORP_ID
+
     structs = cfg.get('structures')
     if isinstance(structs, dict):
         # Old shape: {fort_id, drill_id, uuh_id}

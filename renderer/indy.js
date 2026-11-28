@@ -16,9 +16,10 @@
 // reads.
 
 (function () {
+  // Single alliance (ENRA). Kept as a list so the doctrine/quota loaders
+  // stay keyed by alliance, matching the shared doctrine-stock files.
   const ALLIANCES = [
-    { key: 'main', label: 'NLDF (Main)' },
-    { key: 'institute', label: 'NLDO (Experimental)' },
+    { key: 'main', label: 'ENRA' },
   ];
   const CAT_LABEL = { minerals: 'Mineral', pi: 'PI', other: 'Other' };
 
@@ -39,8 +40,8 @@
     builds: [],          // working copy the user edits
     canPublish: false,
     storage: 'local',
-    doctrines: {},       // { main: [names], institute: [names] } from doctrine-stock
-    quotas: {},          // { main: [quotaRows], institute: [...] } for the demand strip
+    doctrines: {},       // { main: [names] } from doctrine-stock
+    quotas: {},          // { main: [quotaRows] } for the demand strip
     doctrinesLoaded: false,
     dirty: false,
     builderName: '',     // logged-in character, auto-filled from /api/builds/mine
@@ -123,7 +124,7 @@
         return {
           id: b.id || uid(),
           doctrine: b.doctrine || '',
-          alliance: b.alliance || 'main',
+          alliance: 'main',   // ENRA only; older 'institute' builds fold in
           est_completion: b.est_completion || '',
           note: b.note || '',
           created_at: b.created_at || '',
@@ -186,7 +187,7 @@
   }
 
   // ---- "Most in demand" strip (top doctrine shortfalls vs quota) ----
-  const ALLIANCE_TAG = { main: 'NLDF', institute: 'NLDO' };
+  const ALLIANCE_TAG = { main: 'ENRA' };
 
   function quotaGap(q) {
     const required = Number(q.required) || 0;
@@ -242,9 +243,6 @@
   }
 
   function renderBuild(build) {
-    const allianceBtns = ALLIANCES.map((a) =>
-      `<button type="button" class="alliance-btn${build.alliance === a.key ? ' active' : ''}" data-act="set-alliance" data-build="${build.id}" data-alliance="${a.key}">${escapeHtml(a.label)}</button>`
-    ).join('');
     const slot = build.slots[0] || (build.slots[0] = newSlot());
     const count = (slot.missing || []).length;
     const boxLabel = count
@@ -259,9 +257,6 @@
           <label class="indy-field indy-field-doctrine">Doctrine
             <select data-field="doctrine" data-build="${build.id}">${doctrineOptions(build)}</select>
           </label>
-          <div class="indy-field">Alliance
-            <div class="alliance-toggle indy-alliance">${allianceBtns}</div>
-          </div>
           <label class="indy-field">Est. completion
             <input type="date" data-field="est_completion" data-build="${build.id}" value="${escapeHtml(build.est_completion || '')}" />
           </label>
@@ -325,12 +320,7 @@
       const act = btn.dataset.act;
       const build = findBuild(btn.dataset.build);
       if (!build) return;
-      if (act === 'set-alliance') {
-        if (build.alliance === btn.dataset.alliance) return;
-        build.alliance = btn.dataset.alliance;
-        markDirty();
-        renderBuilds();
-      } else if (act === 'rm-build') {
+      if (act === 'rm-build') {
         if (!confirm('Delete this build?')) return;
         p.builds = p.builds.filter((b) => b.id !== build.id);
         markDirty();
@@ -572,7 +562,7 @@
           <div class="indy-fulfil-build">
             <div class="indy-fulfil-build-head">
               <strong>${escapeHtml(b.doctrine || 'Untitled build')}</strong>
-              <span class="muted">${escapeHtml(doc.builder_name || ('char ' + doc.builder_id))} · ${escapeHtml(b.alliance || 'main')}${b.est_completion ? ` · due ${escapeHtml(b.est_completion)}` : ''}</span>
+              <span class="muted">${escapeHtml(doc.builder_name || ('char ' + doc.builder_id))} · ENRA${b.est_completion ? ` · due ${escapeHtml(b.est_completion)}` : ''}</span>
               ${b.note ? `<span class="muted indy-fulfil-note">${escapeHtml(b.note)}</span>` : ''}
             </div>
             ${slots}
