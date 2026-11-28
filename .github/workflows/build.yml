@@ -21,7 +21,10 @@ jobs:
             build_script: build:win
             artifact_name: windows-exe
             artifact_glob: dist/*.exe
-          - os: ubuntu-latest
+          # Pinned: ubuntu-latest moved to 26.04, whose newer rpmbuild breaks the
+          # fpm bundled with electron-builder 24 (the .rpm step fails). Revisit
+          # when electron-builder is upgraded.
+          - os: ubuntu-24.04
             build_script: build:linux
             artifact_name: linux-packages
             artifact_glob: |
