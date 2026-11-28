@@ -4,6 +4,26 @@ Full release history. The GitHub **release page** for each version shows only
 that version's notes (built from `RELEASE_NOTES.md`, which is replaced each
 release); this file keeps the running history.
 
+## v3.13.0 — The tool now runs for ENRA
+
+**Breaking — sign in again.** Alliance Auth moved from the Naval Defence site to **auth.endlessrain.org**
+(same Alliance Auth layout, so Doctrines, Market Readiness and SRP work as before). Old sign-ins don't carry
+over: sign in once on the Auth tab.
+
+**One alliance: ENRA.** The NLDF/NLDO (main/institute) split is removed throughout. The Build Planner's
+alliance toggle and the Build Overview filter are gone, and older NLDO builds fold into ENRA. The
+`quotas_institute` and `alliance_id_institute` settings are dropped and quietly removed from saved configs.
+
+**ENRA is the default corporation.** Corporation ID defaults to 539000123, and a blank or 0 saved value now
+falls back to it. A real corp ID you saved is kept.
+
+**Shared repos start empty.** Quotas, Doctrine Stock, builds and the stockpile sync from ENRA's own repos.
+Doctrine Stock reports nothing published until an admin pushes quotas and runs a Contracts scan.
+
+**Rebranded as ENRA Management Tool** in window titles, the header, splash and help text. The installed
+product name and app ID are unchanged, so existing settings, logins and updates carry on. The SRP tab's Navy
+wiki link is removed; payout maths is unchanged.
+
 ## v3.12.13 — Corp inventory reads Fortizar hangars, and counts fitted ships properly
 
 Contributed by **Thanatos**.
