@@ -1,4 +1,4 @@
-# Naval Defence Alliance Management Tool
+# ENRA Management Tool
 
 Electron + Python desktop app for validating EVE Online corporation buyback
 contracts and computing recommended payouts for moon-mining contracts.
@@ -141,14 +141,14 @@ it.
   campaigns, per-system jumps/kills, and incursions into a single view.
 
 - **Doctrines.** Browses the alliance's fittings from Alliance Auth
-  (`auth.navaldefence.org`). Sign in once via the in-app button (the session is
+  (`auth.endlessrain.org`). Sign in once via the in-app button (the session is
   remembered); the tab then drills doctrine list → a doctrine's fits → a fit's
   modules + hull. This is the login other AA-backed tabs (Readiness, SRP) reuse.
 
 - **Doctrine Stock.** A **read-only member view** of the Contracts-tab quota
   results — current hull stock and gaps at the home structure — published by an
   admin's Contracts scan. No login or special role: it reads a GitHub-hosted
-  snapshot (with a local-cache fallback). Toggle **NLDF / NLDO**, sort by
+  snapshot (with a local-cache fallback). Sort by
   biggest gap, tick *Only show gaps*, and use *Export gap CSV* / *Copy shopping
   list* to top up what's short. Green = stocked, amber = partial, red = empty.
 
@@ -222,7 +222,7 @@ it.
   the alliance's 1.20× sell markup, with a copyable multibuy.
 
 - **SRP.** Pulls outstanding Ship Replacement requests from
-  `auth.navaldefence.org/srp/` (reusing the Doctrines-tab AA login) and computes
+  `auth.endlessrain.org/srp/` (reusing the Doctrines-tab AA login) and computes
   a recommended payout = scheme rate × the killboard loss value. Each request's
   category is inferred from the killmail's fitted modules (command bursts ⇒
   Links, remote reps ⇒ Logistics 100 %, interdictors ⇒ 100 %; else Standard
@@ -268,7 +268,7 @@ view — see [Indy](#indy--build-planner--fulfilment) in Configuration.)*
 
 - **Build Planner.** Plan manufacturing jobs. *+ New build* → pick a doctrine
   (dropdown of *Ship — Doctrine* from the published Doctrine Stock), set an
-  alliance (NLDF/NLDO), an estimated completion date and note, then paste the
+  estimated completion date and note, then paste the
   in-game job's **missing materials** into the side drawer (parsed into a
   categorised list). *Save & submit* writes it to your own file on the shared
   repo (your builder name auto-fills). A **"Most in demand"** strip highlights
@@ -513,7 +513,7 @@ and sends via ESI (requires the mail scope, which is requested on login).
 
 ### Doctrines & Readiness (optional)
 
-If you run Alliance Auth at `auth.navaldefence.org`, the **Doctrines** tab
+If you run Alliance Auth at `auth.endlessrain.org`, the **Doctrines** tab
 will pull fittings and the **Readiness** tab will cross-reference them
 against the first configured structure's market. Sign in once via the in-app
 button; the session is remembered. Capital-tier fits are excluded by default

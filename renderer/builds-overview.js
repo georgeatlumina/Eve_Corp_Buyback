@@ -11,7 +11,7 @@
 // escapeHtml, downloadBlob.
 
 (function () {
-  const ALLIANCE_LABEL = { main: 'NLDF', institute: 'NLDO' };
+  const ALLIANCE_LABEL = { main: 'ENRA' };
   const MS_DAY = 86400000;
   const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -23,7 +23,6 @@
     builders: [],
     storage: 'local',
     view: 'calendar',   // 'calendar' | 'gantt'
-    alliance: 'all',    // 'all' | 'main' | 'institute'
     month: null,        // { y, m } (m 0-based) for the calendar
     selected: null,     // selected build id for the detail panel
   };
@@ -49,8 +48,7 @@
     for (const doc of state.builders) {
       const builder = doc.builder_name || ('char ' + (doc.builder_id || '?'));
       for (const b of (doc.builds || [])) {
-        const alliance = b.alliance === 'institute' ? 'institute' : 'main';
-        if (state.alliance !== 'all' && alliance !== state.alliance) continue;
+        const alliance = 'main';   // ENRA only
         const end = parseDate(b.est_completion);
         let start = parseDate(b.created_at);
         if (end && (!start || start > end)) start = end;   // clamp / default
@@ -305,8 +303,7 @@
 
   function legend() {
     return `<div class="bo-legend">
-      <span class="bo-legend-item"><span class="bo-swatch bo-a-main"></span> NLDF</span>
-      <span class="bo-legend-item"><span class="bo-swatch bo-a-institute"></span> NLDO</span>
+      <span class="bo-legend-item"><span class="bo-swatch bo-a-main"></span> ENRA</span>
       <span class="bo-legend-item"><span class="bo-swatch-today"></span> Today</span>
     </div>`;
   }
@@ -335,7 +332,6 @@
     if (!section) return;
 
     $('#builds-overview-view')?.addEventListener('change', (e) => { state.view = e.target.value; state.selected = null; render(); });
-    $('#builds-overview-alliance')?.addEventListener('change', (e) => { state.alliance = e.target.value; state.selected = null; render(); });
     $('#btn-builds-overview-refresh')?.addEventListener('click', () => load(true));
     $('#btn-builds-overview-export')?.addEventListener('click', exportCsv);
 

@@ -3549,7 +3549,7 @@ bindQuotaSection('quotas-tbody', {
   exportJsonBtnId: 'btn-quota-export-json',
   importFileId: 'quota-import-file',
   ioStatusId: 'quota-io-status',
-  exportFilename: 'quotas-nldo',
+  exportFilename: 'quotas-enra',
 });
 
 // Paste-from-spreadsheet support: if the user pastes multi-line tab-separated
@@ -7619,7 +7619,7 @@ $('#appraise-paste')?.addEventListener('keydown', (e) => {
 // ===================== SRP (Ship Replacement Program) =====================
 // Scrapes outstanding SRP requests from Alliance Auth (/srp/ -> each fleet's
 // /srp/<id>/view/) via the same authed session the Doctrines tab uses, then
-// computes a recommended payout per the navy wiki scheme:
+// computes a recommended payout per the SRP payout scheme:
 //   payout = rate x killboard-loss-value, with an optional per-category cap.
 // Read + compute only for now; write actions (set value / approve / delete)
 // land once srp_management permissions are granted.

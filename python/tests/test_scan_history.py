@@ -112,9 +112,9 @@ class TestScanMetricsCounters:
         assert rec['items_fetched'] + rec['items_cached'] + rec['items_failed'] == rec['contracts']
 
     def test_passthrough_fields(self):
-        m, _ = _metrics(alliance='institute')
+        m, _ = _metrics(alliance='all')
         rec = m.finish(contracts=12, corps_scanned=3, items_failed=2)
-        assert rec['alliance'] == 'institute'
+        assert rec['alliance'] == 'all'
         assert rec['contracts'] == 12
         assert rec['corps_scanned'] == 3
         assert rec['items_failed'] == 2
