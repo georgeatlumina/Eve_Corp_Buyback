@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Naval Defence Alliance Management Tool</title>
+  <title>ENRA Management Tool</title>
   <link rel="icon" type="image/png" href="../assets/icon-128.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header>
-    <h1>Naval Defence Alliance Management Tool <span id="app-version" class="app-version"></span><button id="btn-patch-notes" class="patch-notes-btn" type="button" title="What's new — patch notes">What's new</button><button id="btn-check-update" class="check-update-btn" type="button" title="Check for updates now">⟳</button><button id="btn-update-available" class="update-badge" type="button" hidden></button><span id="app-author" class="app-author"></span></h1>
+    <h1>ENRA Management Tool <span id="app-version" class="app-version"></span><button id="btn-patch-notes" class="patch-notes-btn" type="button" title="What's new — patch notes">What's new</button><button id="btn-check-update" class="check-update-btn" type="button" title="Check for updates now">⟳</button><button id="btn-update-available" class="update-badge" type="button" hidden></button><span id="app-author" class="app-author"></span></h1>
     <nav class="nav-menu">
       <div class="view-mode" role="group" aria-label="View mode">
         <button id="view-member" class="view-mode-btn active" type="button" data-mode="member">Member</button>
@@ -201,7 +201,7 @@
             <span id="quota-io-status" class="muted"></span>
           </div>
 
-          <h4 class="quota-h4">NLDF alliance quota sync</h4>
+          <h4 class="quota-h4">ENRA alliance quota sync</h4>
           <p class="muted">Pull quotas from a single source of truth — a <strong>private GitHub repo</strong> holding a <code>quotas.json</code> file. Paste the URL of the file (<code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;branch&gt;/quotas.json</code>). Every alliance member fills the <em>Read PAT</em> with a fine-grained token that has <code>Contents: read</code> on this repo. The admin additionally fills the <em>Write PAT</em> + ticks <em>Allow push</em> and uses the <strong>Push to repo</strong> button to commit changes. Sync also accepts the raw URL or the Contents API URL of the same file.</p>
           <!--
             Gist transport is still wired in the sidecar (see _resolve_gist_page_url
@@ -325,7 +325,7 @@
       <div id="auth-smt-slots"></div>
 
       <h3>Alliance Auth (Doctrines &amp; Market Readiness)</h3>
-      <p class="muted">Sign in to Alliance Auth at <code>auth.navaldefence.org</code> once; the session is remembered and reused by the Doctrines and Market Readiness tabs.</p>
+      <p class="muted">Sign in to Alliance Auth at <code>auth.endlessrain.org</code> once; the session is remembered and reused by the Doctrines and Market Readiness tabs.</p>
       <div class="actions">
         <button id="btn-aa-open" type="button">Sign in to Alliance Auth</button>
         <button id="btn-aa-logout" class="secondary" type="button">Sign out</button>
@@ -416,7 +416,7 @@
 
       <div id="bb-pane-processed" class="bb-pane" hidden>
         <h2>Processed Orders</h2>
-        <p class="muted">Search through finished buyback contracts that alliance pilots sent privately to NLDO and an NLDO member accepted. Type an item name (e.g. <em>robotics</em>) to find all processed contracts containing that item. ESI keeps roughly the last 1,000 contracts — results cover recent weeks depending on volume. Item data is cached after the first search, so repeat searches are faster.</p>
+        <p class="muted">Search through finished buyback contracts that alliance pilots sent privately to ENRA and an ENRA member accepted. Type an item name (e.g. <em>robotics</em>) to find all processed contracts containing that item. ESI keeps roughly the last 1,000 contracts — results cover recent weeks depending on volume. Item data is cached after the first search, so repeat searches are faster.</p>
         <div class="actions">
           <input id="processed-search-input" type="text" placeholder="Search item name… (e.g. robotics)" style="width:260px;margin-right:8px">
           <button id="btn-processed-search">Search</button>
@@ -489,7 +489,7 @@
 
     <section id="tab-doctrines" class="tab">
       <h2>Doctrines &amp; Fittings</h2>
-      <p class="muted">Pulled from Alliance Auth at <code>auth.navaldefence.org</code>. Sign in via the <strong>Auth</strong> tab; the session is remembered for future fetches.</p>
+      <p class="muted">Pulled from Alliance Auth at <code>auth.endlessrain.org</code>. Sign in via the <strong>Auth</strong> tab; the session is remembered for future fetches.</p>
       <div class="actions">
         <button id="btn-aa-refresh" type="button">Refresh doctrines</button>
       </div>
@@ -517,7 +517,7 @@
 
     <section id="tab-readiness" class="tab">
       <h2>Market Readiness</h2>
-      <p class="muted">Scans every doctrine/fit on <code>auth.navaldefence.org</code> and cross-references against the first configured structure's market. Capital-tier fits are off by default — toggle in Settings.</p>
+      <p class="muted">Scans every doctrine/fit on <code>auth.endlessrain.org</code> and cross-references against the first configured structure's market. Capital-tier fits are off by default — toggle in Settings.</p>
       <div class="actions">
         <button id="btn-readiness-scan" type="button">Scan all fits</button>
         <button id="btn-readiness-refresh-market" type="button" class="secondary">Refresh market</button>
@@ -1320,7 +1320,7 @@
 
     <section id="tab-srp" class="tab">
       <h2>SRP — Ship Replacement payouts</h2>
-      <p class="muted">Pulls outstanding SRP requests from <code>auth.navaldefence.org/srp/</code> (uses the Alliance Auth login from the Doctrines tab) and computes a recommended payout per the <a href="https://wiki.navaldefence.org/en/navy-programs/ship-replacement" target="_blank" rel="noopener">SRP scheme</a>: payout = rate × the killboard loss value. Each request's category is detected from the <strong>killmail's fitted modules</strong> — command bursts ⇒ <strong>Links</strong>, remote reps ⇒ <strong>Logistics</strong> (100%), interdictors ⇒ 100% — so links T3D/Nighthawk and T1-cruiser logi are recognised by what they actually fitted, not the hull name; everything else defaults to <strong>Standard 75%</strong>. Each hull is also checked against the <strong>Auth doctrine list</strong> (a <span style="color:#e0b050">⚠ not in doctrine</span> flag shows when it isn't). Use each row's dropdown to set Fight&nbsp;Club (max&nbsp;10M) / Hisec-NPC (max&nbsp;5M) or correct a guess — the recommended figure updates live and is click-to-copy, as are pilot names. Eligibility (what qualifies) stays your call; this only does the math.</p>
+      <p class="muted">Pulls outstanding SRP requests from <code>auth.endlessrain.org/srp/</code> (uses the Alliance Auth login from the Doctrines tab) and computes a recommended payout per the SRP scheme: payout = rate × the killboard loss value. Each request's category is detected from the <strong>killmail's fitted modules</strong> — command bursts ⇒ <strong>Links</strong>, remote reps ⇒ <strong>Logistics</strong> (100%), interdictors ⇒ 100% — so links T3D/Nighthawk and T1-cruiser logi are recognised by what they actually fitted, not the hull name; everything else defaults to <strong>Standard 75%</strong>. Each hull is also checked against the <strong>Auth doctrine list</strong> (a <span style="color:#e0b050">⚠ not in doctrine</span> flag shows when it isn't). Use each row's dropdown to set Fight&nbsp;Club (max&nbsp;10M) / Hisec-NPC (max&nbsp;5M) or correct a guess — the recommended figure updates live and is click-to-copy, as are pilot names. Eligibility (what qualifies) stays your call; this only does the math.</p>
       <div class="actions">
         <button id="btn-srp-scan" type="button">Scan SRP</button>
         <button id="btn-srp-clear-processed" type="button" class="secondary" title="Delete every approved/rejected request across all fleets from Alliance Auth">Clear processed (all fleets)</button>
@@ -1619,7 +1619,7 @@
 
       <!-- Shipments -->
       <div class="liq-sub" data-sub="shipments" hidden>
-        <h3>Courier contracts <span class="muted small">— live from ESI (NLDO → provider)</span></h3>
+        <h3>Courier contracts <span class="muted small">— live from ESI (ENRA → provider)</span></h3>
         <div class="actions">
           <button id="liq-courier-refresh" type="button">Refresh contracts</button>
           <select id="liq-courier-filter">
@@ -1741,11 +1741,6 @@
         <select id="builds-overview-view" class="secondary">
           <option value="calendar">Calendar view</option>
           <option value="gantt">Gantt view</option>
-        </select>
-        <select id="builds-overview-alliance" class="secondary">
-          <option value="all">All alliances</option>
-          <option value="main">NLDF only</option>
-          <option value="institute">NLDO only</option>
         </select>
         <button id="btn-builds-overview-export" type="button" class="secondary">Export CSV</button>
       </div>

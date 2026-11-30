@@ -152,7 +152,7 @@ from workforce_plan import load_plan, save_plan
 PORT = 8766
 REDIRECT_URI = f'http://localhost:{PORT}/callback'
 
-app = FastAPI(title='Naval Defence Alliance Management Tool')
+app = FastAPI(title='ENRA Management Tool')
 
 _auth_state: dict[str, Any] = {
     # state token -> slot name
@@ -216,9 +216,7 @@ class ConfigUpdate(BaseModel):
     corp_hangar_structure_id: Optional[int] = None
     home_region_id: Optional[int] = None
     quotas: Optional[list[dict]] = None
-    quotas_institute: Optional[list[dict]] = None
     alliance_id_main: Optional[int] = None
-    alliance_id_institute: Optional[int] = None
     alliance_quota_url: Optional[str] = None
     alliance_quota_auto_sync: Optional[bool] = None
     alliance_quota_pat_read: Optional[str] = None
@@ -2800,7 +2798,7 @@ def _doc_to_esi_fit(doc):
     for c in doc.get('cargo', []) or []:
         items.append({'flag': 'Cargo', 'quantity': int(c.get('amount', 1)), 'type_id': int(c['type'])})
     name = (doc.get('name') or 'Fit')[:50]
-    desc = (doc.get('description') or 'Made with NDA Management Tool')[:500]
+    desc = (doc.get('description') or 'Made with ENRA Management Tool')[:500]
     return {'name': name, 'description': desc, 'ship_type_id': stats['ship']['typeID'], 'items': items}
 
 
@@ -6242,7 +6240,7 @@ def get_all_builds():
 # (name / ship / required / available / missing) is published; the raw contract
 # list (issuer names, prices) is deliberately left out.
 # ---------------------------------------------------------------------------
-_DOCTRINE_STOCK_ALLIANCES = ('main', 'institute')
+_DOCTRINE_STOCK_ALLIANCES = ('main',)
 
 
 def _doctrine_stock_remote_cfg(cfg):
@@ -6740,17 +6738,15 @@ def _scan_contracts_stream(alliance: str = 'all'):
     as availability=personal with assignee_id=alliance_id, not availability=
     alliance.
 
-    alliance: 'all' | 'main' | 'institute' — restricts slots to those whose
-    character's alliance_id matches the configured alliance_id_main or
-    alliance_id_institute (if those IDs are set).
+    alliance: 'all' | 'main' — 'main' (ENRA) restricts slots to those whose
+    character's alliance_id matches the configured alliance_id_main (if set).
     """
     cfg = load_config()
     structure_id = int(cfg.get('home_structure_id') or 0)
-    quotas_key = 'quotas_institute' if alliance == 'institute' else 'quotas'
-    quotas = list(cfg.get(quotas_key) or [])
+    quotas = list(cfg.get('quotas') or [])
     target_alliance_id = 0
-    if alliance in ('main', 'institute'):
-        target_alliance_id = int(cfg.get(f'alliance_id_{alliance}') or 0)
+    if alliance == 'main':
+        target_alliance_id = int(cfg.get('alliance_id_main') or 0)
     if not structure_id:
         yield _emit('error', message='Set home_structure_id in Config first')
         return
@@ -7601,7 +7597,7 @@ def scan_contracts(alliance: str = 'all'):
     authed slot's corporation at the configured home structure, plus
     per-quota aggregation.
 
-    alliance: 'all' | 'main' | 'institute' — filters to slots in that alliance.
+    alliance: 'all' | 'main' (ENRA) — filters to slots in that alliance.
     """
     return StreamingResponse(
         _scan_contracts_stream(alliance=alliance), media_type='application/x-ndjson',
@@ -7616,15 +7612,14 @@ def _sold_30d_scan_stream(alliance: str = 'all'):
     last 30 days, fetches their items, then emits a done event with per-quota
     sold_30d counts.
 
-    alliance: 'all' | 'main' | 'institute' — filters to slots in that alliance.
+    alliance: 'all' | 'main' (ENRA) — filters to slots in that alliance.
     """
     cfg = load_config()
     structure_id = int(cfg.get('home_structure_id') or 0)
-    quotas_key = 'quotas_institute' if alliance == 'institute' else 'quotas'
-    quotas = list(cfg.get(quotas_key) or [])
+    quotas = list(cfg.get('quotas') or [])
     target_alliance_id = 0
-    if alliance in ('main', 'institute'):
-        target_alliance_id = int(cfg.get(f'alliance_id_{alliance}') or 0)
+    if alliance == 'main':
+        target_alliance_id = int(cfg.get('alliance_id_main') or 0)
     if not structure_id:
         yield _emit('error', message='Set home_structure_id in Config first')
         return
@@ -7767,7 +7762,7 @@ def sold_30d_scan(alliance: str = 'all'):
     compute per-quota sold counts.  Populates the sold-contracts cache so
     subsequent per-quota lookups are instant.
 
-    alliance: 'all' | 'main' | 'institute' — filters to slots in that alliance.
+    alliance: 'all' | 'main' (ENRA) — filters to slots in that alliance.
     """
     return StreamingResponse(_sold_30d_scan_stream(alliance=alliance), media_type='application/x-ndjson')
 
@@ -7780,7 +7775,7 @@ def contracts_sold_30d(ship_type_id: int, title_filter: str = '', alliance: str 
     Items are fetched on demand (and cached) the first time each contract is
     requested.
 
-    alliance: 'all' | 'main' | 'institute' — must match the alliance used in the scan.
+    alliance: 'all' | 'main' (ENRA) — must match the alliance used in the scan.
     """
     cache = _sold_contracts_cache.get(alliance, {})
     if not cache:

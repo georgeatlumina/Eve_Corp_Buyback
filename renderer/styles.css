@@ -1063,7 +1063,6 @@ body.liq-full main { max-width: none; }
 .bo-detail-note { font-size: 0.85em; color: #cdb; background: #262622; border-radius: 4px; padding: 0.35em 0.5em; margin-bottom: 0.5em; }
 .bo-tag { font-size: 0.72em; font-weight: 600; padding: 0.08em 0.5em; border-radius: 999px; margin-left: 0.4em; vertical-align: middle; }
 .bo-tag.bo-a-main { background: #234a3a; color: #7fe0b3; }
-.bo-tag.bo-a-institute { background: #22385c; color: #9bc0f5; }
 .bo-slot { border-top: 1px solid #333; padding: 0.4em 0; }
 .bo-slot-head { font-weight: 600; color: #cdd; font-size: 0.88em; }
 .bo-mat-list { list-style: none; margin: 0.25em 0 0; padding: 0; }
@@ -1072,7 +1071,6 @@ body.liq-full main { max-width: none; }
 
 /* alliance accent colours (shared by chips, bars, swatches) */
 .bo-a-main { --bo-accent: #3fa87a; --bo-fill: #2f6f52; }
-.bo-a-institute { --bo-accent: #5b8dd6; --bo-fill: #33507e; }
 
 /* calendar */
 .bo-cal-bar { display: flex; align-items: center; gap: 0.5em; margin-bottom: 0.6em; }
@@ -1125,7 +1123,6 @@ body.liq-full main { max-width: none; }
 .bo-legend-item { display: inline-flex; align-items: center; gap: 0.4em; }
 .bo-swatch { width: 13px; height: 13px; border-radius: 3px; display: inline-block; }
 .bo-swatch.bo-a-main { background: #3fa87a; }
-.bo-swatch.bo-a-institute { background: #5b8dd6; }
 .bo-swatch-today { width: 0; height: 14px; border-left: 2px solid #d46a3a; display: inline-block; }
 .bo-undated-note { margin-top: 0.6em; }
 .indy-builder { margin: 0.2em 0 0.5em; font-size: 0.9em; }

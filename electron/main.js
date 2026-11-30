@@ -34,7 +34,7 @@ ipcMain.handle('pop-out-tab', (_event, tab, opts) => {
   const win = new BrowserWindow({
     width: 1280,
     height: 900,
-    title: 'Naval Defence — pop-out',
+    title: 'ENRA — pop-out',
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     autoHideMenuBar: true,
     backgroundColor: '#1e1e1e',
@@ -79,7 +79,7 @@ let overlayWindow = null;
 let aaWindow = null;
 let sidecarLogPath = null;
 
-const AA_BASE_URL = 'https://auth.navaldefence.org/';
+const AA_BASE_URL = 'https://auth.endlessrain.org/';
 const AA_SESSION_PARTITION = 'persist:aa-auth';
 
 function ensureLogPath() {
@@ -254,7 +254,7 @@ function createSplashWindow() {
     backgroundColor: '#00000000',
     alwaysOnTop: true,
     skipTaskbar: false,
-    title: 'Naval Defence Alliance Management Tool',
+    title: 'ENRA Management Tool',
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'splash-preload.js'),
@@ -289,7 +289,7 @@ function createWindow() {
     width: Math.min(1280, work.width),
     height: Math.min(860, work.height),
     center: true,
-    title: 'Naval Defence Alliance Management Tool',
+    title: 'ENRA Management Tool',
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     show: false,
     backgroundColor: '#1e1e1e',
@@ -751,7 +751,7 @@ async function checkForUpdate({ interactive = false } = {}) {
     confirm = await dialog.showMessageBox(mainWindow || null, {
       type: 'info',
       title: 'Update available',
-      message: `Naval Defence Alliance Management Tool ${latestTag} is available`,
+      message: `ENRA Management Tool ${latestTag} is available`,
       detail: `You are running ${current}. Download the new ${asset.name} (~${Math.round((asset.size || 0) / 1024 / 1024)} MB)?`,
       buttons: ['Download', 'Later'],
       defaultId: 0,

@@ -12,12 +12,12 @@
     alliance: 'main',
     sort: 'under-quota',
     hideOk: false,
-    data: {},          // { main: snapshot, institute: snapshot }
+    data: {},          // { main: snapshot } — 'main' is ENRA
     loading: false,
     initialised: false,
   };
 
-  const ALLIANCE_LABEL = { main: 'NLDF', institute: 'NLDO' };
+  const ALLIANCE_LABEL = { main: 'ENRA' };
 
   function quotaState(q) {
     const required = Number(q.required) || 0;
@@ -173,15 +173,6 @@
   function initTab() {
     if (dsState.initialised) { load(false); return; }
     dsState.initialised = true;
-
-    document.querySelector('#tab-doctrine-stock .alliance-toggle')?.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('[data-ds-alliance]');
-      if (!btn || btn.dataset.dsAlliance === dsState.alliance) return;
-      dsState.alliance = btn.dataset.dsAlliance;
-      document.querySelectorAll('#tab-doctrine-stock .alliance-btn')
-        .forEach((b) => b.classList.toggle('active', b === btn));
-      load(false);
-    });
 
     $('#btn-doctrine-stock-refresh')?.addEventListener('click', () => load(true));
     $('#doctrine-stock-sort')?.addEventListener('change', (e) => { dsState.sort = e.target.value; render(); });

@@ -1,28 +1,41 @@
-# v3.12.13 — Corp inventory that sees fitted ships, and clearer Acquisitions numbers
+# v3.13.0 — The tool now runs for ENRA
 
-## Fix — corp inventory now counts modules fitted to your ships
+This release moves the tool from Naval Defence to **EndlessRain [ENRA]**. Read this before you update:
+the sign-in site, the alliance setup and some defaults have all changed.
 
-**Acquisitions' "Corp inventory" and the Stockpile's "Scan corp hangars" were blind to anything nested inside
-another item.** A fitted ship in a hangar was counted as a bare hull: its modules, and any ammo or drones
-stowed in it, never reached the item pool, so **Analyse Hulls undercounted how many ships were actually
-complete.** They're read now, and each item is filed under the hangar division its ship sits in.
+## Sign in again — the auth site has moved
 
-**Fix for corps whose hangar is in a player structure (a Fortizar, say).** In a player structure, ESI files
-hangar contents inside the corp's rented **Office**, not directly in the structure. The nested-item handling
-above has to walk past the Office to find the real structure, and it now does — without it, a corp inventory
-scan in that setup would have come back empty. NPC stations are unaffected.
+Doctrines, Market Readiness and SRP now use Alliance Auth at **auth.endlessrain.org**. Your old
+sign-in was for a different site and won't carry over, so open the **Auth** tab and sign in once. After
+that the session is remembered as before.
 
-## Acquisitions: quota context and fresher market data
+## One alliance: ENRA
 
-**"(x of y needed)".** *Completable from inventory* and *Completable with UEXO market* now both show how many
-of each ship you can build against how many the quota wants, instead of a bare count.
+The NLDF / NLDO split is gone. There's one alliance, ENRA, so:
 
-**Full fits on the Contracts tab.** Each quota row gains a **Full fits in Acquisitions** line beneath
-*Bare hulls in Acquisitions*, filled in from your last Analyse Hulls run.
+- The **Build Planner** no longer asks which alliance a build is for. Older builds saved under NLDO now
+  count as ENRA.
+- **Build Overview** drops its alliance filter and legend entry.
+- **Doctrine Stock** shows ENRA's snapshot.
 
-**No more stale market orders.** Analyse Hulls could reuse an in-memory market snapshot after the server's own
-5-minute cache had expired, so an item could be reported as buyable on an order that had already gone. It now
-re-fetches once the snapshot is older than the cache.
+## ENRA is the default corporation
+
+**Corporation ID** now defaults to ENRA (539000123). If yours was blank it's filled in for you. If you had
+a different corp saved, that's left alone, so check **Config → Corporation ID** if you moved over from
+Naval Defence.
+
+## Shared quota and stock repos start empty
+
+Quotas, Doctrine Stock, builds and the stockpile now sync from ENRA's own repos, which start empty. Until an
+admin pushes quotas and runs a Contracts scan, Doctrine Stock will say nothing has been published yet.
+That's expected. If you got a new Config export from your admin, import it so the repo addresses are
+right.
+
+## Smaller changes
+
+- The app, its windows and the splash screen are now titled **ENRA Management Tool**. Your settings,
+  logins and updates aren't affected: the installed app keeps its existing name and data folder.
+- The SRP tab no longer links to the Navy wiki. The payout maths is unchanged.
 
 ---
 

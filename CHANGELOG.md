@@ -4,25 +4,45 @@ Full release history. The GitHub **release page** for each version shows only
 that version's notes (built from `RELEASE_NOTES.md`, which is replaced each
 release); this file keeps the running history.
 
-## v3.12.13 — Corp inventory that sees fitted ships, and clearer Acquisitions numbers
+## v3.13.0 — The tool now runs for ENRA
 
-**Fix — corp inventory counts modules fitted to hangared ships.** Acquisitions' "Corp inventory" and the
-Stockpile's "Scan corp hangars" matched hangar contents by a flat location check, which dropped anything
-nested inside another item. A fitted ship counted as a bare hull, its modules (and any stowed ammo or drones)
-never reached the item pool, and **Analyse Hulls undercounted complete ships.** Nested items are now resolved
-to the hangar division their ship sits in.
+**Breaking — sign in again.** Alliance Auth moved from the Naval Defence site to **auth.endlessrain.org**
+(same Alliance Auth layout, so Doctrines, Market Readiness and SRP work as before). Old sign-ins don't carry
+over: sign in once on the Auth tab.
 
-**Fix — hangars behind a corp Office.** In a player structure ESI files hangar contents inside the corp's
-rented Office rather than the structure itself, so the nested-item walk has to step past the Office to find
-the real structure. It does; without this a corp inventory scan in a Fortizar would have returned nothing.
-NPC stations are unaffected.
+**One alliance: ENRA.** The NLDF/NLDO (main/institute) split is removed throughout. The Build Planner's
+alliance toggle and the Build Overview filter are gone, and older NLDO builds fold into ENRA. The
+`quotas_institute` and `alliance_id_institute` settings are dropped and quietly removed from saved configs.
 
-**Acquisitions — quota context.** *Completable from inventory* and *Completable with UEXO market* show
-"(x of y needed)" against the quota. Contracts-tab quota rows gain a **Full fits in Acquisitions** line under
-*Bare hulls in Acquisitions*, populated from the last Analyse Hulls run.
+**ENRA is the default corporation.** Corporation ID defaults to 539000123, and a blank or 0 saved value now
+falls back to it. A real corp ID you saved is kept.
 
-**Fix — stale market snapshot.** Analyse Hulls could reuse an in-memory market snapshot past the server's
-5-minute cache TTL and report an item as buyable on an order that had already expired. It now re-fetches.
+**Shared repos start empty.** Quotas, Doctrine Stock, builds and the stockpile sync from ENRA's own repos.
+Doctrine Stock reports nothing published until an admin pushes quotas and runs a Contracts scan.
+
+**Rebranded as ENRA Management Tool** in window titles, the header, splash and help text. The installed
+product name and app ID are unchanged, so existing settings, logins and updates carry on. The SRP tab's Navy
+wiki link is removed; payout maths is unchanged.
+
+## v3.12.13 — Corp inventory reads Fortizar hangars, and counts fitted ships properly
+
+Contributed by **Thanatos**.
+
+**Fix — corp inventory came back empty from player structures.** A Fortizar (or any player structure)
+keeps its corp hangar divisions inside the corp's rented **Office**, so the divisions report the Office as
+their location rather than the structure — and the scan matched on the structure directly, finding
+nothing. It now walks past the Office to the real structure. This is the one to update for if your home is
+structure-based.
+
+**Fix — complete ships were undercounted.** Modules fitted to a hangared ship, and ammo or drones in its
+cargo, report their location as *the ship* rather than the hangar, so the scan skipped them and **Analyse
+Hulls** undercounted complete ships. Nested contents now count against the hangar division their ship sits
+in.
+
+**Acquisitions — clearer numbers.** Quota rows show "(x of y needed)" so a figure carries its target;
+Contracts quota rows gain "Full fits in Acquisitions", the count of complete fits the last Analyse Hulls
+run found buildable from current inventory; and Analyse Hulls re-fetches rather than reusing a market
+snapshot past the five-minute cache, so reported availability still exists.
 
 ## v3.12.12 — Fixes the wallet division dropdowns
 
