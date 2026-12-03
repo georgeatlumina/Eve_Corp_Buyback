@@ -157,7 +157,7 @@ it.
   market, reporting per-fit availability and per-doctrine readiness. Capital-tier
   fits are off by default (toggle in *Settings ▾*); a search box filters by
   doctrine/fit name. **This scan is the data source** for the Module Sorter, the
-  Market tab's doctrine lens, and PushX — it persists to disk so a fresh launch
+  Market tab's doctrine lens, and Freight — it persists to disk so a fresh launch
   resumes it.
 
 - **Module Sorter.** Paste a copied EVE inventory (select-all in the inventory
@@ -215,11 +215,14 @@ it.
   table and a **Modules & Ammo** table, resolving each line to a type, and
   persists the result across restarts.
 
-- **PushX.** Plans a **PushX haul** (Jita → UEXO) of doctrine fits: it prices
+- **Freight.** Plans an **Inordinate Logistics** haul from Jita of doctrine fits: it prices
   each addable fit (full fit price + volume, from the Readiness scan), lets you
-  set quantities, and fills toward the per-haul volume (360 km³) and collateral
-  (5 B ISK) caps — surfacing the flat shipping cost and the projected profit at
-  the alliance's 1.20× sell markup, with a copyable multibuy.
+  set quantities, and fills toward the chosen route's volume and collateral caps —
+  surfacing the courier reward and the projected profit at the alliance's 1.20×
+  sell markup, with a copyable multibuy. A quick quote prices any of the provider's
+  routes. Rates live in `renderer/freight-utils.js`.
+  Paste an in-game inventory under **Is it worth shipping to Jita?** to see the profit
+  after courier, tax and buyback cost, and which items lose ISK.
 
 - **SRP.** Pulls outstanding Ship Replacement requests from
   `auth.endlessrain.org/srp/` (reusing the Doctrines-tab AA login) and computes
@@ -237,7 +240,7 @@ it.
   *list* (with the tightest window that fits its sell time), *dump* (hit a buy
   order now), or *underwater*; exportable, with a slide-out price+volume chart.
   **Shipments** — live ESI courier contracts plus a shared tracked-shipment
-  board (PushX cost + ETA). **Open orders** — the corp's live Jita sell orders
+  board (courier cost + ETA). **Open orders** — the corp's live Jita sell orders
   with fill %, undercut and **STALE** flags.
 
 - **Hooks & Hubs** *(admin — Director slot 4)*. *Refresh fuel* reads Orbital
@@ -519,7 +522,7 @@ against the first configured structure's market. Sign in once via the in-app
 button; the session is remembered. Capital-tier fits are excluded by default
 — toggle in the Readiness *Settings* drawer. The readiness scan also feeds the
 **Module Sorter** (doctrine vs non-doctrine split), the **Market** tab's
-doctrine lens, and **PushX** — so running it once unlocks those too (the Module
+doctrine lens, and **Freight** — so running it once unlocks those too (the Module
 Sorter will trigger it automatically the first time if you haven't).
 
 ### Sov tab (no config needed)

@@ -225,7 +225,7 @@ def items_from_appraisal(url, api_key=None):
 
     Used to auto-analyze a courier contract straight from its title (which is a
     Janice appraisal link). The original appraisal is priced at the buyback
-    market (Amarr); callers re-appraise these items at Jita for the sell side."""
+    market; callers re-appraise these items at Jita for the sell side."""
     appraisal = fetch_appraisal(url, api_key=api_key)
     out = []
     for it in appraisal.get('items', []):
@@ -282,6 +282,7 @@ def appraise_items(paste_text, market_name='Jita 4-4', api_key=None):
         'market_name': result.get('market_name') or market_name,
         'source': result.get('source'),
         'api_fallback_reason': result.get('api_fallback_reason'),
+        'failures': [ln for ln in (raw.get('failures') or '').splitlines() if ln.strip()],
         'items': rows,
     }
 

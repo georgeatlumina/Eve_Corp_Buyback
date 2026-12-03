@@ -54,6 +54,7 @@ and a one-line description.
 | `GET /api/structures/fuel` | `structures_fuel` | [server.py](python/server.py) | Hooks & Hubs fuel: enumerates authenticated slots' corps (slot 4 = Director), fetches `/corporations/{id}/structures/`, dedupes, classifies skyhook/hub/other by resolved type name, returns per-structure `seconds_remaining` + per-type summaries. Per-slot/corp failures (missing scope/role) surface in `auth_errors`. |
 | `GET /api/workforce-plan` | `get_workforce_plan` | [server.py](python/server.py) | Return the manual Hooks & Hubs planner document (`workforce_plan.load_plan`). |
 | `PUT /api/workforce-plan` | `put_workforce_plan` | [server.py](python/server.py) | Replace the whole planner document (`workforce_plan.save_plan`). |
+| `POST /api/freight/paste` | `freight_paste` | [server.py](python/server.py) | Price a pasted inventory at Jita for the Freight tab; the profit maths is `freightWorth` in `renderer/freight-utils.js`. |
 | `POST /api/liquidation/analyze` | `liquidation_analyze` | [server.py](python/server.py) | NDJSON stream. Analyze a courier contract from `paste_text` **or** a `janice_url` (the contract title). Appraises items at Jita via Janice (type_ids + volumes), overrides sell/buy with the **live ESI order book**, pulls cost-basis buy (Janice, on the configurable `liquidation_cost_market` — Jita by default), gathers ESI signals concurrently, computes courier cost, then `liquidation.analyze_items`. Echoes `contract_id`. |
 | `GET /api/liquidation/item-history` | `liquidation_item_history` | [server.py](python/server.py) | ESI daily price/volume history (The Forge) + live book signal for one `type_id` — powers the slide-out detail chart. |
 | `GET /api/liquidation/shipments` | `liquidation_shipments` | [server.py](python/server.py) | The shipment board (GitHub-repo-backed, local fallback) + courier accept/deliver days. |
@@ -185,7 +186,7 @@ Module constants worth knowing: `ALLOWED_CATEGORY_IDS = {25, 2143}`, `ICE_GROUP_
 | `apply_add(store, shipment)` | Prepend a shipment (assigns id + created_at). Returns `(new_store, shipment)`. |
 | `apply_update(store, id, fields)` | Patch an allowlisted subset (`label/status/delivered_at/notes/rush`). Returns `(new_store, updated_or_None)`. |
 | `apply_remove(store, id)` | Returns `(new_store, removed_bool)`. |
-| `courier_cost(collateral, volume_m3, rush, cfg)` | PushX rate card: base + one step-fee per collateral step over the free ceiling + rush fee; flags `over_volume`. |
+| `courier_cost(collateral, volume_m3, route)` | Courier reward for a route: base + per-m³ rate + % of collateral, rounded up to 1M ISK; flags `over_volume`. |
 | `analyze_row(row, cost_buy_unit, avg_daily_vol, depth_units, on_book_units, courier_alloc_unit, cfg)` | Per-item margins (list vs dump, net of broker+tax), days-to-sell, annualized ROI, `low_confidence` (near-zero cost basis), and a recommended `action` (`list`/`dump`/`underwater`/`no_data`) + `window_days`. |
 | `analyze_items(rows, cost_buy, history, depth, courier_total, cfg)` | Allocates courier across rows by Jita sell value, runs `analyze_row` for each, returns `{items, totals}` (totals include `by_action` counts). |
 

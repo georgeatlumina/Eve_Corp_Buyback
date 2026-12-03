@@ -278,19 +278,6 @@ DEFAULTS = {
     'liquidation_sell_region_id': 10000002,
     'liquidation_sell_station_id': 60003760,
     'liquidation_sell_system_id': 30000142,  # Jita (for buy-order range matching)
-    # PushX courier rate card (see the in-app blurb). Cost is computed per
-    # shipment from these; collateral = Janice Jita sell value of the shipment.
-    'courier_base_isk': 450_000_000,
-    'courier_max_volume_m3': 360_000,
-    'courier_collateral_free_isk': 5_000_000_000,
-    'courier_collateral_step_isk': 5_000_000_000,
-    'courier_collateral_step_fee_isk': 50_000_000,
-    'courier_rush_fee_isk': 200_000_000,
-    'courier_accept_days': 3,
-    'courier_deliver_days': 3,
-    # Courier provider the Shipments view highlights among the corp's ESI
-    # courier contracts (substring match on the assignee name). Blank = show all.
-    'courier_provider_name': 'Push Industries',
     # ---- Planetary Interaction (PI planner) ----
     # POCO export tax rate used when scoring PI production chains: each produced
     # tier pays tax_rate * base_value on export through the customs office. 0.05
@@ -305,7 +292,7 @@ DEFAULTS = {
     # Hull must have at least this fraction of modules in stock to generate
     # a shopping list. 0.5 = 50% inventory coverage required.
     'acq_shopping_min_coverage': 0.5,
-    # Hull's missing modules (priced at UEXO min) must total less than this
+    # Hull's missing modules (priced at P-ZMZV min) must total less than this
     # ISK value to generate a shopping list. 500m default.
     'acq_shopping_max_isk_gap': 500_000_000.0,
 }

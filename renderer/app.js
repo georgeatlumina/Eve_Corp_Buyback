@@ -396,7 +396,7 @@ function activateTab(name) {
   if (name === 'buybacks') refreshWallets();
   closeAllNavMenus();
   updateNavTriggers();
-  if (name === 'pushx') renderPushxTab();
+  if (name === 'freight') renderFreightTab();
   if (name === 'acquisitions') renderAcquisitionsTab();
 }
 
@@ -2584,7 +2584,7 @@ async function scanAllFits() {
       doctrines: doctrineRecords,
       fits,
     };
-    pushxReadinessScanDone = true;
+    freightReadinessScanDone = true;
     saveReadinessScan();
     readinessState.scanProgress = null;
     if (!aaState.market && !aaState.marketLoading) loadMarket(false);
@@ -4110,7 +4110,7 @@ async function runContractsScan() {
         lastContractsScan = evt.payload;
         contractsScanCache['all'] = evt.payload;
         renderContractsDashboard(evt.payload);
-        pushxQty = {};
+        freightQty = {};
         step.textContent = 'done';
         fill.style.width = '100%';
         setTimeout(() => { progress.hidden = true; }, 600);
@@ -5152,7 +5152,7 @@ function renderAcqFinderResults(el, result, mode) {
  * Progressive hull completion analysis.
  *
  * Section 1 (inventory-completable) renders immediately.
- * Sections 2–4 render after the UEXO market loads.
+ * Sections 2–4 render after the P-ZMZV market loads.
  */
 function acqProgressSet(bar, fill, step, indeterminate) {
   bar.querySelector('.progress-fill').style.width = fill + '%';
@@ -5189,7 +5189,7 @@ function acqReacquireLiveNodes(root, fullResult, neededMap = new Map()) {
 }
 
 // Fetches Jita sell prices for every type_id missing across `builds`, for the
-// UEXO-vs-Jita cost comparison in section 2. Best-effort: a type whose fetch
+// P-ZMZV-vs-Jita cost comparison in section 2. Best-effort: a type whose fetch
 // fails or has no Jita sell order is simply left out of the returned map.
 async function acqFetchJitaPrices(builds) {
   const uniqueIds = [...new Set(builds.flatMap((b) => (b.missing || []).map((m) => m.type_id)))];
@@ -5303,8 +5303,8 @@ async function acqRunHullAnalysis(root, statusEl) {
     }
   }
 
-  acqProgressSet(progressBar, 0, 'Loading UEXO market…', true);
-  statusEl.textContent = `${fullResult.builds.length} build(s) from inventory. ⏳ Loading UEXO market…`;
+  acqProgressSet(progressBar, 0, 'Loading P-ZMZV market…', true);
+  statusEl.textContent = `${fullResult.builds.length} build(s) from inventory. ⏳ Loading P-ZMZV market…`;
 
   let market = aaState.market || null;
   if (market) {
@@ -5315,7 +5315,7 @@ async function acqRunHullAnalysis(root, statusEl) {
     }
   }
   if (!market) {
-    appLog('analyse-hulls: market not cached, loading UEXO…');
+    appLog('analyse-hulls: market not cached, loading P-ZMZV…');
     const marketStart = performance.now();
     // Poll marketProgress to show real page-by-page fill while stream loads.
     const pollId = setInterval(() => {
@@ -5324,15 +5324,15 @@ async function acqRunHullAnalysis(root, statusEl) {
       if (!p) return;
       if (p.maxPages) {
         const pct = Math.min(55, Math.round((p.page / p.maxPages) * 55));
-        acqProgressSet(progressBar, pct, `Loading UEXO market… page ${p.page}/${p.maxPages}`, false);
+        acqProgressSet(progressBar, pct, `Loading P-ZMZV market… page ${p.page}/${p.maxPages}`, false);
       } else {
-        acqProgressSet(progressBar, 0, p.message || 'Loading UEXO market…', true);
+        acqProgressSet(progressBar, 0, p.message || 'Loading P-ZMZV market…', true);
       }
     }, 150);
     await loadMarket(false);
     clearInterval(pollId);
     market = aaState.market || null;
-    appLog(`analyse-hulls: UEXO market load finished in ${Math.round(performance.now() - marketStart)}ms, `
+    appLog(`analyse-hulls: P-ZMZV market load finished in ${Math.round(performance.now() - marketStart)}ms, `
       + `error=${aaState.marketError || 'none'}, types=${market?.by_type ? Object.keys(market.by_type).length : 0}`);
   } else {
     appLog(`analyse-hulls: reusing cached market, ${Object.keys(market.by_type || {}).length} type(s)`);
@@ -5569,18 +5569,18 @@ function renderAcqSection2(el, builds, ageMin, market, jitaPrices, janiceFitPric
   el.innerHTML = `
     <div style="border:1px solid #2563eb;border-radius:6px;margin-bottom:0.75rem;overflow:hidden">
       <div style="background:#1e3a5f;padding:0.5rem 0.75rem;display:flex;justify-content:space-between;align-items:center">
-        <strong style="color:#60a5fa;font-size:0.9rem">⊕ Completable with UEXO market</strong>
+        <strong style="color:#60a5fa;font-size:0.9rem">⊕ Completable with P-ZMZV market</strong>
         <span style="color:#60a5fa;font-size:0.8rem">${builds.length} build(s)${ageLabel}</span>
       </div>
       <div style="padding:0.5rem 0.75rem">
         ${builds.length === 0
-          ? '<p style="font-size:0.85rem;color:#8899aa;margin:0">None — no additional builds completable via the UEXO market.</p>'
+          ? '<p style="font-size:0.85rem;color:#8899aa;margin:0">None — no additional builds completable via the P-ZMZV market.</p>'
           : `<table style="width:100%;border-collapse:collapse;font-size:0.85rem">
               <thead><tr style="color:#8899aa;border-bottom:1px solid #2e3a4e">
                 <th style="padding:0.3rem 0.5rem;text-align:left">Ship</th>
                 <th style="padding:0.3rem 0.5rem;text-align:left">Fit</th>
                 <th style="padding:0.3rem 0.75rem;text-align:right">Qty</th>
-                <th style="padding:0.3rem 0.5rem;text-align:right">UEXO vs Jita / ship (missing items)</th>
+                <th style="padding:0.3rem 0.5rem;text-align:right">P-ZMZV vs Jita / ship (missing items)</th>
                 <th style="padding:0.3rem 0.5rem;text-align:right">${pct}% Jita sell / fit</th>
               </tr></thead>
               <tbody>${rows}</tbody>
@@ -5645,8 +5645,8 @@ function renderAcqSection3(el, candidates, market, jitaPriceMap = new Map()) {
             <th style="padding:0.25rem 0.4rem;text-align:right">Need</th>
             <th style="padding:0.25rem 0.4rem;text-align:right">Have</th>
             <th style="padding:0.25rem 0.4rem;text-align:right">Short</th>
-            <th style="padding:0.25rem 0.4rem;text-align:right">UEXO qty</th>
-            <th style="padding:0.25rem 0.5rem;text-align:right">UEXO price</th>
+            <th style="padding:0.25rem 0.4rem;text-align:right">P-ZMZV qty</th>
+            <th style="padding:0.25rem 0.5rem;text-align:right">P-ZMZV price</th>
             <th style="padding:0.25rem 0.5rem;text-align:right">vs Jita</th>
           </tr></thead>
           <tbody>${itemRows}</tbody>
@@ -6031,7 +6031,7 @@ function renderAcquisitionsTab() {
     — Name, tab, quantity, one line per item. Hulls and modules are split automatically.
     <strong>Add to inventory</strong> sums the paste into what's already stored; <strong>Replace inventory</strong> discards the current inventory first.</p>
     <p class="muted"><strong>Copy inventory</strong> copies the stored inventory to your clipboard in Janice format.
-    <strong>Analyse Hulls</strong> checks which doctrine fits can be completed from inventory (or with UEXO market help), and shows a shopping list for fits that are close.
+    <strong>Analyse Hulls</strong> checks which doctrine fits can be completed from inventory (or with P-ZMZV market help), and shows a shopping list for fits that are close.
     <strong>Analyse Fits</strong> finds fits where every module is in stock but the hull is missing — buy a hull and they're ready to build.</p>
     <textarea id="acq-paste" rows="8" style="width:100%;background:#151c28;border:1px solid #2e3a4e;color:#e0e8f0;border-radius:4px;padding:0.5rem;font-size:0.8rem;resize:vertical;box-sizing:border-box"
       placeholder="Paste EVE inventory here — Name [tab] Qty, one per line"></textarea>
@@ -6186,46 +6186,197 @@ function renderAcquisitionsTab() {
 })();
 
 // ============================================================
-// Plan PushX tab
+// Freight tab — plan a courier haul of doctrine ships
 // ============================================================
 
-// PUSHX_MAX_VOLUME, PUSHX_MAX_COLLATERAL, PUSHX_SHIPPING_COST, PUSHX_SELL_MARKUP
-// and the planning maths (pushxTotals / pushxFillByPriority / pushxBlockReason /
-// pushxProfit) all come from pushx-utils.js, loaded before this file.
+// The provider's routes, freightCost and the planning maths (freightTotals /
+// freightFillByPriority / freightBlockReason / freightProfit) all come from
+// freight-utils.js, loaded before this file.
 
-const pushxPriceCache = {};     // type_id -> { min_sell, packaged_volume, fit_price, fit_volume, fit_buy_price }
-const pushxItemPriceCache = {}; // type_id -> { min_sell, vol } (for fit items)
-const pushxItemBuyCache = {};   // type_id -> max_buy (for fit items)
-let pushxQty = {};  // type_id (string) -> qty (number)
-let pushxOverQuota = false;
-let pushxReadinessScanDone = false;  // true only after a readiness scan in this session
+// The route picked for a direction ('import' = out of Jita, 'export' = into Jita),
+// remembered on this machine. Shared by the Freight, Liquidation and PI tabs.
+function freightSelectedRoute(direction) {
+  const routes = freightRoutesFor(direction);
+  const saved = Number(localStorage.getItem(`freight-route-${direction}`));
+  return routes.find((r) => r.id === saved) || routes[0];
+}
+function freightSelectRoute(direction, id) {
+  localStorage.setItem(`freight-route-${direction}`, String(id));
+}
+function freightRouteOptions(routes, selected) {
+  return routes.map((r) => `<option value="${r.id}"${r === selected ? ' selected' : ''}>${escapeHtml(freightRouteLabel(r))}</option>`).join('');
+}
+
+// Quick quote: price any of the provider's routes without planning a haul.
+function freightQuoteHtml() {
+  return `
+    <div class="actions">
+      <strong>Quick quote</strong>
+      <select id="freight-quote-route">${freightRouteOptions(freightRoutesFor(), freightSelectedRoute('import'))}</select>
+      <input id="freight-quote-vol" type="number" min="0" placeholder="Volume m³" style="width:9rem">
+      <input id="freight-quote-coll" type="number" min="0" placeholder="Collateral ISK" style="width:12rem">
+      <span id="freight-quote-out" class="muted"></span>
+      <button id="freight-open-calc" type="button" class="secondary">Open calculator ↗</button>
+    </div>`;
+}
+function freightBindQuote() {
+  const update = () => {
+    const route = FREIGHT_ROUTES.find((r) => r.id === Number($('#freight-quote-route').value));
+    const vol = Number($('#freight-quote-vol').value) || 0;
+    const coll = Number($('#freight-quote-coll').value) || 0;
+    const over = [
+      vol > route.max_volume && `over the ${route.max_volume.toLocaleString()} m³ limit`,
+      coll > route.max_collateral && `over the ${route.max_collateral / 1e9}B collateral limit`,
+    ].filter(Boolean).join(', ');
+    const out = $('#freight-quote-out');
+    out.textContent = !vol && !coll ? '' : over || `Reward: ${freightCost(route, vol, coll).toLocaleString()} ISK`;
+    out.classList.toggle('freight-over', !!over);
+  };
+  ['#freight-quote-route', '#freight-quote-vol', '#freight-quote-coll'].forEach((id) => $(id).addEventListener('input', update));
+  $('#freight-open-calc').addEventListener('click', () => window.api?.openExternal(FREIGHT_CALCULATOR_URL));
+}
+
+// Paste check: is an in-game inventory worth shipping to Jita? Kept outside the
+// markup because re-opening the tab rebuilds it.
+const freightPaste = { text: '', paidPct: null, data: null, status: '' };
+
+function freightPasteHtml() {
+  return `
+    <details class="freight-paste" open>
+      <summary><strong>Is it worth shipping to Jita?</strong></summary>
+      <p class="muted">In game, select the items in your inventory (Ctrl+A), copy them (Ctrl+C) and paste here.</p>
+      <textarea id="freight-paste-text" rows="6" spellcheck="false" placeholder="Damage Control II&#9;12">${escapeHtml(freightPaste.text)}</textarea>
+      <div class="actions">
+        <select id="freight-paste-route">${freightRouteOptions(freightRoutesFor('export'), freightSelectedRoute('export'))}</select>
+        <label title="Use 0 for items you already own">Bought at <input id="freight-paste-paid" type="number" min="0" max="100" step="1" value="${freightPaste.paidPct ?? 90}" style="width:4.5rem"> % of Jita buy</label>
+        <button id="freight-paste-btn" type="button">Check</button>
+        <span id="freight-paste-status" class="muted">${escapeHtml(freightPaste.status)}</span>
+      </div>
+      <div id="freight-paste-result"></div>
+    </details>`;
+}
+
+function freightPasteRender() {
+  const out = $('#freight-paste-result');
+  const data = freightPaste.data;
+  if (!out || !data) { if (out) out.innerHTML = ''; return; }
+  const route = freightSelectedRoute('export');
+  const w = freightWorth(data.items, route, {
+    paid: (Number($('#freight-paste-paid').value) || 0) / 100,
+    tax: data.tax_pct / 100,
+    broker: data.broker_pct / 100,
+  });
+  const { all, winnersOnly } = w;
+  const isk = (n) => `${Math.round(n).toLocaleString()} ISK`;
+  const profit = (n) => `<span class="${n > 0 ? 'freight-gain' : 'freight-loss'}">${Math.round(n).toLocaleString()}</span>`;
+  const verdict = all.instant > 0 ? ['freight-gain', 'Worth it']
+    : all.listed > 0 ? ['freight-maybe', 'Only worth it if you list on sell orders']
+      : ['freight-loss', 'Not worth it'];
+  const limits = [
+    all.vol > route.max_volume && `Over the ${route.max_volume.toLocaleString()} m³ limit for one contract, so split it.`,
+    all.collateral > route.max_collateral && `Over the ${route.max_collateral / 1e9}B ISK collateral limit for one contract, so split it.`,
+  ].filter(Boolean);
+  out.innerHTML = `
+    <p class="freight-verdict ${verdict[0]}">${verdict[1]}</p>
+    <p>Profit selling to buy orders: <strong>${profit(all.instant)} ISK</strong> · listing on sell orders: <strong>${profit(all.listed)} ISK</strong></p>
+    <p class="muted">${all.vol.toLocaleString(undefined, { maximumFractionDigits: 1 })} m³ · collateral (Jita buy) ${isk(all.collateral)} · cost ${isk(all.cost)} · courier reward ${isk(all.reward)}</p>
+    ${w.losers && winnersOnly.instant > all.instant ? `<p>Leave out the loss-makers (${w.losers} of ${w.rows.length} items) and the profit is <strong>${profit(winnersOnly.instant)} ISK</strong>.</p>` : ''}
+    ${limits.map((l) => `<p class="freight-loss">${l}</p>`).join('')}
+    ${data.failures.length ? `<p class="freight-loss">Not recognised, left out: ${data.failures.map((f) => escapeHtml(f.split('\t')[0])).join(', ')}</p>` : ''}
+    <table class="freight-paste-table">
+      <thead><tr><th>Item</th><th>Qty</th><th>m³</th><th>Jita buy value</th><th>Profit (buy orders)</th><th>Profit (sell orders)</th></tr></thead>
+      <tbody>${w.rows.map((r) => `<tr>
+        <td>${escapeHtml(r.name)}${r.buy_unit ? '' : ' <span class="muted">(no buy orders)</span>'}</td>
+        <td>${r.quantity.toLocaleString()}</td>
+        <td>${r.vol.toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
+        <td>${Math.round(r.buy).toLocaleString()}</td>
+        <td>${profit(r.instant)}</td>
+        <td>${profit(r.listed)}</td></tr>`).join('')}</tbody>
+    </table>`;
+}
+
+async function freightPasteCheck() {
+  const status = (msg) => {
+    freightPaste.status = msg;
+    if ($('#freight-paste-status')) $('#freight-paste-status').textContent = msg;
+  };
+  if (!freightPaste.text.trim()) { status('Paste some items first.'); return; }
+  $('#freight-paste-btn').disabled = true;
+  status('Pricing at Jita…');
+  freightPaste.data = null;
+  try {
+    const res = await fetch(`${API}/api/freight/paste`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paste_text: freightPaste.text }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    if (!data.items.length) throw new Error('No items recognised in the paste.');
+    freightPaste.data = data;
+    if (freightPaste.paidPct == null) {
+      freightPaste.paidPct = data.paid_pct;
+      if ($('#freight-paste-paid')) $('#freight-paste-paid').value = data.paid_pct;
+    }
+    status('');
+  } catch (e) {
+    status(e.message);
+  }
+  if ($('#freight-paste-btn')) $('#freight-paste-btn').disabled = false;
+  freightPasteRender();
+}
+
+function freightBindPaste() {
+  $('#freight-paste-text').addEventListener('input', (e) => { freightPaste.text = e.target.value; });
+  $('#freight-paste-route').addEventListener('change', (e) => {
+    freightSelectRoute('export', e.target.value);
+    freightPasteRender();
+  });
+  $('#freight-paste-paid').addEventListener('input', (e) => {
+    freightPaste.paidPct = Number(e.target.value) || 0;
+    freightPasteRender();
+  });
+  $('#freight-paste-btn').addEventListener('click', freightPasteCheck);
+  freightPasteRender();
+}
+
+const freightPriceCache = {};     // type_id -> { min_sell, packaged_volume, fit_price, fit_volume, fit_buy_price }
+const freightItemPriceCache = {}; // type_id -> { min_sell, vol } (for fit items)
+const freightItemBuyCache = {};   // type_id -> max_buy (for fit items)
+let freightQty = {};  // type_id (string) -> qty (number)
+let freightOverQuota = false;
+let freightReadinessScanDone = false;  // true only after a readiness scan in this session
 
 // Type ids whose last lookup *errored*, as opposed to settling on a legitimate
 // null. Only these are worth retrying, and only these get evicted from the
 // caches above when the user clicks Retry.
-const pushxFailedPrice = new Set();  // sell price / packaged volume lookups
-const pushxFailedBuy = new Set();    // buy price lookups
+const freightFailedPrice = new Set();  // sell price / packaged volume lookups
+const freightFailedBuy = new Set();    // buy price lookups
 
-function pushxUpdateTotals() {
-  const { vol, isk, sellValue, buyValue } = pushxTotals(pushxQty, pushxPriceCache);
-  const volEl = $('#pushx-vol');
-  const iskEl = $('#pushx-isk');
-  const profitEl = $('#pushx-profit');
-  const copyBtn = $('#pushx-copy');
+function freightUpdateTotals() {
+  const { vol, isk, sellValue, buyValue } = freightTotals(freightQty, freightPriceCache);
+  const volEl = $('#freight-vol');
+  const iskEl = $('#freight-isk');
+  const profitEl = $('#freight-profit');
+  const copyBtn = $('#freight-copy');
   if (!volEl) return;
 
   const volKm3 = vol / 1000;
-  volEl.textContent = `${volKm3.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 360.0 km³`;
-  volEl.classList.toggle('pushx-over', vol > PUSHX_MAX_VOLUME);
+  const route = freightSelectedRoute('import');
+  volEl.textContent = `${volKm3.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / ${(route.max_volume / 1000).toFixed(1)} km³`;
+  volEl.classList.toggle('freight-over', vol > route.max_volume);
 
   const iskB = isk / 1_000_000_000;
-  iskEl.textContent = `${iskB.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}B / 5.00B ISK`;
-  iskEl.classList.toggle('pushx-over', isk > PUSHX_MAX_COLLATERAL);
+  iskEl.textContent = `${iskB.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}B / ${(route.max_collateral / 1e9).toFixed(2)}B ISK`;
+  iskEl.classList.toggle('freight-over', isk > route.max_collateral);
+
+  const shipping = freightCost(route, vol, isk);
+  $('#freight-reward').textContent = `${(shipping / 1e6).toLocaleString()}M ISK`;
 
   if (profitEl) {
-    const hasBuyData = buyValue > 0 || Object.values(pushxQty).some((q) => q > 0 && Object.keys(pushxItemBuyCache).length > 0);
+    const hasBuyData = buyValue > 0 || Object.values(freightQty).some((q) => q > 0 && Object.keys(freightItemBuyCache).length > 0);
     if (sellValue > 0 && buyValue > 0) {
-      const profit = pushxProfit(sellValue, buyValue);
+      const profit = freightProfit(sellValue, buyValue, shipping);
       const profitM = profit / 1_000_000_000;
       profitEl.textContent = `${profitM >= 0 ? '+' : ''}${profitM.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}B`;
       profitEl.style.color = profit >= 0 ? '#4a8' : '#ef4444';
@@ -6235,17 +6386,17 @@ function pushxUpdateTotals() {
     }
   }
 
-  const anySelected = Object.values(pushxQty).some((q) => q > 0);
+  const anySelected = Object.values(freightQty).some((q) => q > 0);
   if (copyBtn) copyBtn.disabled = !anySelected;
-  const clearBtn = $('#pushx-clear');
+  const clearBtn = $('#freight-clear');
   if (clearBtn) clearBtn.disabled = !anySelected;
 }
 
 // The button is the only signal that a lookup failed: it stays hidden while
 // every price and volume settles cleanly, and its count is of failed *lookups*
 // rather than of ships, matching how the progress bar totals its work.
-function pushxUpdateRetryButton(inFlight = false) {
-  const btn = $('#pushx-retry');
+function freightUpdateRetryButton(inFlight = false) {
+  const btn = $('#freight-retry');
   if (!btn) return;
   if (inFlight) {
     btn.hidden = false;
@@ -6254,8 +6405,8 @@ function pushxUpdateRetryButton(inFlight = false) {
     btn.title = '';
     return;
   }
-  const priceFails = pushxFailedPrice.size;
-  const buyFails = pushxFailedBuy.size;
+  const priceFails = freightFailedPrice.size;
+  const buyFails = freightFailedBuy.size;
   const total = priceFails + buyFails;
   btn.hidden = total === 0;
   btn.disabled = false;
@@ -6269,13 +6420,13 @@ function pushxUpdateRetryButton(inFlight = false) {
 // Flag a row as un-addable (empty `reason` clears the flag). Blocked rows get the
 // same red treatment as a hull with no fit in Auth, their qty is forced to 0, and
 // the qty input + max button are locked so they can't enter a haul.
-function pushxSetRowBlocked(row, tid, reason) {
+function freightSetRowBlocked(row, tid, reason) {
   if (!row) return;
   const blocked = !!reason;
-  const cell = row.querySelector('.pushx-ship-cell');
-  const flag = row.querySelector('.pushx-row-flag');
-  const input = row.querySelector('.pushx-qty');
-  const maxBtn = row.querySelector('.pushx-max');
+  const cell = row.querySelector('.freight-ship-cell');
+  const flag = row.querySelector('.freight-row-flag');
+  const input = row.querySelector('.freight-qty');
+  const maxBtn = row.querySelector('.freight-max');
   if (cell) cell.style.color = blocked ? '#ef4444' : '';
   if (flag) flag.textContent = blocked ? `(${reason})` : '';
   if (input) {
@@ -6283,15 +6434,15 @@ function pushxSetRowBlocked(row, tid, reason) {
     if (blocked) input.value = 0;
   }
   if (maxBtn) maxBtn.disabled = blocked;
-  if (blocked) delete pushxQty[tid];
+  if (blocked) delete freightQty[tid];
   row.dataset.blocked = blocked ? '1' : '';
 }
 
-async function pushxFetchPrices(quotas) {
+async function freightFetchPrices(quotas) {
   // "Fill by priority" divides by per-ship volume and price, so it stays
   // disabled until every lookup below has settled — otherwise it would fill
   // against unit costs of 0 and blow straight past the volume/collateral caps.
-  const fillBtn = $('#pushx-fill-priority');
+  const fillBtn = $('#freight-fill-priority');
   if (fillBtn) fillBtn.disabled = true;
 
   const fits = readinessState.scan?.fits || {};
@@ -6314,10 +6465,10 @@ async function pushxFetchPrices(quotas) {
   // Both lists are derived up front so the progress bar knows its total. Safe
   // to compute the buy list before the sell fetches run — they touch different
   // caches.
-  const uncachedIds = [...allTypeIds].filter((tid) => !(tid in pushxItemPriceCache));
-  const uncachedBuyIds = [...allTypeIds].filter((tid) => !(tid in pushxItemBuyCache));
+  const uncachedIds = [...allTypeIds].filter((tid) => !(tid in freightItemPriceCache));
+  const uncachedBuyIds = [...allTypeIds].filter((tid) => !(tid in freightItemBuyCache));
 
-  const progress = $('#pushx-price-progress');
+  const progress = $('#freight-price-progress');
   const progressFill = progress?.querySelector('.progress-fill');
   const progressStep = progress?.querySelector('.progress-step');
   const totalLookups = uncachedIds.length + uncachedBuyIds.length;
@@ -6339,15 +6490,15 @@ async function pushxFetchPrices(quotas) {
     await Promise.all(
       uncachedIds.map((tid) =>
         fetch(`${API}/api/market/jita-sell?type_id=${tid}`)
-          .then(async (r) => pushxClassifySell(r.ok, r.status, r.ok ? await r.json() : null))
-          .catch(() => pushxClassifySell(false, 0, null))
+          .then(async (r) => freightClassifySell(r.ok, r.status, r.ok ? await r.json() : null))
+          .catch(() => freightClassifySell(false, 0, null))
           .then(({ minSell, vol, failed }) => {
-            pushxItemPriceCache[tid] = { min_sell: minSell, vol };
-            if (failed) pushxFailedPrice.add(tid);
-            else pushxFailedPrice.delete(tid);
-            // Hull entries also get volume stored in pushxPriceCache
-            if (!pushxPriceCache[tid]) {
-              pushxPriceCache[tid] = { min_sell: minSell, packaged_volume: vol };
+            freightItemPriceCache[tid] = { min_sell: minSell, vol };
+            if (failed) freightFailedPrice.add(tid);
+            else freightFailedPrice.delete(tid);
+            // Hull entries also get volume stored in freightPriceCache
+            if (!freightPriceCache[tid]) {
+              freightPriceCache[tid] = { min_sell: minSell, packaged_volume: vol };
             }
           })
           .finally(bumpProgress)
@@ -6358,12 +6509,12 @@ async function pushxFetchPrices(quotas) {
     await Promise.all(
       uncachedBuyIds.map((tid) =>
         fetch(`${API}/api/market/jita-buy?type_id=${tid}`)
-          .then(async (r) => pushxClassifyBuy(r.ok, r.status, r.ok ? await r.json() : null))
-          .catch(() => pushxClassifyBuy(false, 0, null))
+          .then(async (r) => freightClassifyBuy(r.ok, r.status, r.ok ? await r.json() : null))
+          .catch(() => freightClassifyBuy(false, 0, null))
           .then(({ maxBuy, failed }) => {
-            pushxItemBuyCache[tid] = maxBuy;
-            if (failed) pushxFailedBuy.add(tid);
-            else pushxFailedBuy.delete(tid);
+            freightItemBuyCache[tid] = maxBuy;
+            if (failed) freightFailedBuy.add(tid);
+            else freightFailedBuy.delete(tid);
           })
           .finally(bumpProgress)
       )
@@ -6379,26 +6530,26 @@ async function pushxFetchPrices(quotas) {
     const fit = candidates.find((f) => f.name === q.name) || candidates[0];
 
     // Ensure hull cache entry exists
-    if (!pushxPriceCache[tid]) {
-      const entry = pushxItemPriceCache[tid];
-      pushxPriceCache[tid] = { min_sell: entry?.min_sell ?? null, packaged_volume: entry?.vol ?? null };
+    if (!freightPriceCache[tid]) {
+      const entry = freightItemPriceCache[tid];
+      freightPriceCache[tid] = { min_sell: entry?.min_sell ?? null, packaged_volume: entry?.vol ?? null };
     }
 
     let fitTotal = null;
     let fitVolume = null;
     let fitBuyTotal = null;
     if (fit?.items?.length) {
-      const hullEntry = pushxItemPriceCache[tid];
+      const hullEntry = freightItemPriceCache[tid];
       let sumIsk = hullEntry?.min_sell ?? 0;
       let sumVol = hullEntry?.vol ?? 0;
-      let sumBuy = pushxItemBuyCache[tid] ?? 0;
+      let sumBuy = freightItemBuyCache[tid] ?? 0;
       let allPriced = hullEntry?.min_sell != null;
       let allVolumed = hullEntry?.vol != null;
-      let allBought = pushxItemBuyCache[tid] != null;
+      let allBought = freightItemBuyCache[tid] != null;
       for (const item of fit.items) {
         if (String(item.typeId) === tid) continue;  // hull already counted above
-        const p = pushxItemPriceCache[String(item.typeId)];
-        const b = pushxItemBuyCache[String(item.typeId)];
+        const p = freightItemPriceCache[String(item.typeId)];
+        const b = freightItemBuyCache[String(item.typeId)];
         if (p?.min_sell == null) { allPriced = false; }
         else sumIsk += p.min_sell * item.qty;
         if (p?.vol == null) { allVolumed = false; }
@@ -6410,16 +6561,16 @@ async function pushxFetchPrices(quotas) {
       if (allVolumed) fitVolume = sumVol;
       if (allBought) fitBuyTotal = sumBuy;
     }
-    pushxPriceCache[tid].fit_price = fitTotal;
-    pushxPriceCache[tid].fit_volume = fitVolume;
-    pushxPriceCache[tid].fit_buy_price = fitBuyTotal;
+    freightPriceCache[tid].fit_price = fitTotal;
+    freightPriceCache[tid].fit_volume = fitVolume;
+    freightPriceCache[tid].fit_buy_price = fitBuyTotal;
 
     // Update rendered row if visible
-    const row = $(`#pushx-row-${tid}`);
+    const row = $(`#freight-row-${tid}`);
     if (row) {
-      const volEl = row.querySelector('.pushx-row-vol');
-      const priceEl = row.querySelector('.pushx-row-price');
-      const displayVol = fitVolume != null ? fitVolume : pushxPriceCache[tid].packaged_volume;
+      const volEl = row.querySelector('.freight-row-vol');
+      const priceEl = row.querySelector('.freight-row-price');
+      const displayVol = fitVolume != null ? fitVolume : freightPriceCache[tid].packaged_volume;
       if (volEl) {
         volEl.textContent = displayVol != null ? `${(displayVol / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 })} km³` : '—';
         if (displayVol != null) volEl.title = `${displayVol.toLocaleString()} m³`;
@@ -6432,21 +6583,21 @@ async function pushxFetchPrices(quotas) {
           : '—';
         priceEl.title = fitTotal != null ? `${fitTotal.toLocaleString()} ISK` : '';
       }
-      row.querySelector('.pushx-loading')?.remove();
+      row.querySelector('.freight-loading')?.remove();
 
       // A row is only addable once we know both the full fit volume and the full
       // fit price — anything else would let a haul be planned against costs we
       // can't stand behind. Blocked rows are flagged and locked to 0.
-      pushxSetRowBlocked(row, tid, pushxBlockReason(pushxPriceCache[tid], !!fit));
+      freightSetRowBlocked(row, tid, freightBlockReason(freightPriceCache[tid], !!fit));
     }
   }
-  pushxUpdateTotals();
+  freightUpdateTotals();
 
   // Unlock "Fill by priority" only once every row it could add has a full fit
   // volume and price. Rows missing either are blocked above, so they neither
   // hold the button hostage nor end up in the haul.
-  const fillable = (quotas || []).filter((q) => pushxOverQuota || (Number(q.missing) || 0) > 0);
-  const usable = fillable.filter((q) => pushxIsAddable(pushxPriceCache[String(q.ship_type_id)]));
+  const fillable = (quotas || []).filter((q) => freightOverQuota || (Number(q.missing) || 0) > 0);
+  const usable = fillable.filter((q) => freightIsAddable(freightPriceCache[String(q.ship_type_id)]));
   const blockedCount = fillable.length - usable.length;
   if (fillBtn) {
     fillBtn.disabled = usable.length === 0;
@@ -6454,7 +6605,7 @@ async function pushxFetchPrices(quotas) {
       ? (fillable.length === 0 ? 'Nothing under quota to fill' : 'No under-quota ship has a full fit volume and price')
       : '';
   }
-  const note = $('#pushx-fill-note');
+  const note = $('#freight-fill-note');
   if (note) {
     note.textContent = blockedCount > 0 ? `${blockedCount} unavailable` : '';
     note.title = blockedCount > 0
@@ -6462,32 +6613,32 @@ async function pushxFetchPrices(quotas) {
       : '';
   }
 
-  pushxUpdateRetryButton();
+  freightUpdateRetryButton();
 }
 
 // Re-run only the lookups that errored. Eviction is the whole trick:
-// pushxFetchPrices skips any type id already present in a cache, so deleting
-// the failed entries is what makes them fetch again. The pushxPriceCache entry
+// freightFetchPrices skips any type id already present in a cache, so deleting
+// the failed entries is what makes them fetch again. The freightPriceCache entry
 // goes too — its packaged_volume is written only when the entry is first
 // created, so a stale one would survive a successful refetch.
-async function pushxRetryFailed(quotas) {
-  pushxUpdateRetryButton(true);
-  for (const tid of pushxFailedPrice) {
-    delete pushxItemPriceCache[tid];
-    delete pushxPriceCache[tid];
+async function freightRetryFailed(quotas) {
+  freightUpdateRetryButton(true);
+  for (const tid of freightFailedPrice) {
+    delete freightItemPriceCache[tid];
+    delete freightPriceCache[tid];
   }
-  for (const tid of pushxFailedBuy) delete pushxItemBuyCache[tid];
-  pushxFailedPrice.clear();
-  pushxFailedBuy.clear();
-  await pushxFetchPrices(quotas);
+  for (const tid of freightFailedBuy) delete freightItemBuyCache[tid];
+  freightFailedPrice.clear();
+  freightFailedBuy.clear();
+  await freightFetchPrices(quotas);
 }
 
-function renderPushxTab() {
-  const root = $('#pushx-root');
+function renderFreightTab() {
+  const root = $('#freight-root');
   if (!root) return;
 
   const hasContracts = !!lastContractsScan;
-  const hasReadiness = pushxReadinessScanDone;
+  const hasReadiness = freightReadinessScanDone;
 
   if (!hasContracts || !hasReadiness) {
     const items = [
@@ -6495,37 +6646,44 @@ function renderPushxTab() {
       !hasReadiness && '<li>Run a <strong>Market Readiness</strong> scan (Market Readiness tab → Scan doctrines &amp; fits)</li>',
     ].filter(Boolean).join('');
     root.innerHTML = `
-      <h2>PushX</h2>
+      <h2>Freight — ${FREIGHT_PROVIDER}</h2>
+      ${freightQuoteHtml()}
+      ${freightPasteHtml()}
       <p class="muted">Before you can plan a haul, complete the following:</p>
       <ul style="color:#e0e8f0;line-height:2">${items}</ul>`;
+    freightBindQuote();
+    freightBindPaste();
     return;
   }
 
   const quotas = lastContractsScan.quotas || [];
 
   root.innerHTML = `
-    <h2>PushX</h2>
-    <p class="muted">Select how many of each under-quota ship to include in a PushX haul from Jita to UEXO. The volume and collateral totals update as you add ships — keep volume under <strong>360 km³</strong> and collateral (Jita sell) under <strong>5B ISK</strong>. Ships already at quota are shown greyed-out but can still be included. Rows use the same sort order as the <strong>Contracts</strong> page — change the sort there and re-open this tab to reorder them. When you're ready, click <strong>Shopping cart</strong> to copy the full haul list to your clipboard.</p>
-    <div id="pushx-header" style="display:flex;align-items:center;gap:1.5rem;padding:0.75rem 1rem;background:#1e2533;border-bottom:1px solid #2e3a4e;position:sticky;top:var(--app-header-h,0px);z-index:10">
-      <span style="font-weight:600">PushX</span>
-      <span style="font-size:0.85rem">Volume: <strong id="pushx-vol" class="pushx-metric">— / 360.0 km³</strong></span>
-      <span style="font-size:0.85rem">Collateral: <strong id="pushx-isk" class="pushx-metric">—B / 5.00B ISK</strong></span>
-      <span style="font-size:0.85rem">Shipping: <strong>400M ISK</strong></span>
-      <span style="font-size:0.85rem">Profit: <strong id="pushx-profit" style="color:#8899aa">…</strong></span>
-      <button id="pushx-copy" class="link-btn" disabled style="margin-left:auto">Shopping cart</button>
-      <button id="pushx-fill-priority" class="link-btn" disabled>Fill by priority</button>
-      <span id="pushx-fill-note" class="muted" style="font-size:0.78rem;color:#ef4444"></span>
-      <button id="pushx-retry" class="link-btn" hidden>↻ Retry</button>
-      <button id="pushx-clear" class="link-btn" disabled>Clear</button>
+    <h2>Freight — ${FREIGHT_PROVIDER}</h2>
+    ${freightQuoteHtml()}
+    ${freightPasteHtml()}
+    <p class="muted">Select how many of each under-quota ship to include in a haul from Jita. The volume and collateral totals update as you add ships — keep volume and collateral (Jita sell) under the route's limits. Ships already at quota are shown greyed-out but can still be included. Rows use the same sort order as the <strong>Contracts</strong> page — change the sort there and re-open this tab to reorder them. When you're ready, click <strong>Shopping cart</strong> to copy the full haul list to your clipboard.</p>
+    <p class="muted">Courier contract: private to <strong>${FREIGHT_PROVIDER}</strong>, expiration ${FREIGHT_ACCEPT_DAYS} days, ${FREIGHT_DELIVER_DAYS} days to complete, with the Janice link in the description.</p>
+    <div id="freight-header" style="display:flex;align-items:center;gap:1.5rem;padding:0.75rem 1rem;background:#1e2533;border-bottom:1px solid #2e3a4e;position:sticky;top:var(--app-header-h,0px);z-index:10">
+      <select id="freight-route">${freightRouteOptions(freightRoutesFor('import'), freightSelectedRoute('import'))}</select>
+      <span style="font-size:0.85rem">Volume: <strong id="freight-vol" class="freight-metric">…</strong></span>
+      <span style="font-size:0.85rem">Collateral: <strong id="freight-isk" class="freight-metric">…</strong></span>
+      <span style="font-size:0.85rem">Reward: <strong id="freight-reward">…</strong></span>
+      <span style="font-size:0.85rem">Profit: <strong id="freight-profit" style="color:#8899aa">…</strong></span>
+      <button id="freight-copy" class="link-btn" disabled style="margin-left:auto">Shopping cart</button>
+      <button id="freight-fill-priority" class="link-btn" disabled>Fill by priority</button>
+      <span id="freight-fill-note" class="muted" style="font-size:0.78rem;color:#ef4444"></span>
+      <button id="freight-retry" class="link-btn" hidden>↻ Retry</button>
+      <button id="freight-clear" class="link-btn" disabled>Clear</button>
       <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;cursor:pointer">
-        <input type="checkbox" id="pushx-over-quota" ${pushxOverQuota ? 'checked' : ''}> Allow over quota
+        <input type="checkbox" id="freight-over-quota" ${freightOverQuota ? 'checked' : ''}> Allow over quota
       </label>
     </div>
-    <div class="progress-area" id="pushx-price-progress" style="padding:0.5rem 1rem" hidden>
+    <div class="progress-area" id="freight-price-progress" style="padding:0.5rem 1rem" hidden>
       <div class="progress-bar"><div class="progress-fill"></div></div>
       <div class="progress-step muted">looking up volume &amp; price…</div>
     </div>
-    <table id="pushx-table" style="width:100%;border-collapse:collapse;font-size:0.875rem">
+    <table id="freight-table" style="width:100%;border-collapse:collapse;font-size:0.875rem">
       <thead style="position:sticky;top:calc(var(--app-header-h,0px) + 48px);z-index:9;background:#1e1e1e">
         <tr style="text-align:left;color:#8899aa;border-bottom:1px solid #2e3a4e">
           <th style="padding:0.5rem 1rem">Ship</th>
@@ -6536,10 +6694,10 @@ function renderPushxTab() {
           <th style="padding:0.5rem 1rem">Price (Jita)</th>
         </tr>
       </thead>
-      <tbody id="pushx-tbody"></tbody>
+      <tbody id="freight-tbody"></tbody>
     </table>`;
 
-  const tbody = $('#pushx-tbody');
+  const tbody = $('#freight-tbody');
 
   // Respect current contracts sort order if bars are rendered
   const contractsRoot = $('#contracts-quota-dashboard');
@@ -6562,9 +6720,9 @@ function renderPushxTab() {
     const tid = String(q.ship_type_id);
     const missing = Number(q.missing) || 0;
     const atQuota = missing <= 0;
-    const price = pushxPriceCache[tid];
-    const qty = pushxQty[tid] || 0;
-    const rowMax = pushxOverQuota ? 999 : (atQuota ? 10 : missing);
+    const price = freightPriceCache[tid];
+    const qty = freightQty[tid] || 0;
+    const rowMax = freightOverQuota ? 999 : (atQuota ? 10 : missing);
     const onHand = onHandByTypeId[tid] || 0;
     const hasFit = (fitsByHull[tid]?.length || 0) > 0;
 
@@ -6573,54 +6731,54 @@ function renderPushxTab() {
     const priceTitle = price?.fit_price != null ? `title="${price.fit_price.toLocaleString()} ISK"` : '';
     const volText = rawVol != null
       ? `${(rawVol / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 })} km³`
-      : '<span class="pushx-loading muted">…</span>';
+      : '<span class="freight-loading muted">…</span>';
     const priceText = price?.fit_price != null
       ? `${(price.fit_price / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 1 })}M`
-      : '<span class="pushx-loading muted">…</span>';
+      : '<span class="freight-loading muted">…</span>';
 
     const tr = document.createElement('tr');
-    tr.id = `pushx-row-${tid}`;
+    tr.id = `freight-row-${tid}`;
     tr.style.cssText = atQuota ? 'opacity:0.45;border-bottom:1px solid #1e2533' : 'border-bottom:1px solid #1e2533';
     tr.innerHTML = `
-      <td class="pushx-ship-cell" style="padding:0.5rem 1rem${hasFit ? '' : ';color:#ef4444'}">
+      <td class="freight-ship-cell" style="padding:0.5rem 1rem${hasFit ? '' : ';color:#ef4444'}">
         <strong>${escapeHtml(q.ship_name || q.name || `type ${tid}`)}</strong>
         ${q.name && q.ship_name && q.name !== q.ship_name ? `<span style="font-size:0.8rem;margin-left:0.4rem;opacity:0.7">${escapeHtml(q.name)}</span>` : ''}
-        <span class="pushx-row-flag" style="font-size:0.75rem;margin-left:0.4rem;opacity:0.8">${hasFit ? '' : '(no fit in Auth)'}</span>
+        <span class="freight-row-flag" style="font-size:0.75rem;margin-left:0.4rem;opacity:0.8">${hasFit ? '' : '(no fit in Auth)'}</span>
       </td>
       <td style="padding:0.5rem 0.5rem;color:${missing > 0 ? '#e8a838' : '#4a8'}">${missing > 0 ? missing : '✓'}</td>
       <td style="padding:0.5rem 0.5rem;color:${onHand > 0 ? '#4a8' : '#8899aa'}">${onHand > 0 ? onHand : '—'}</td>
       <td style="padding:0.5rem 0.5rem">
-        <input type="number" class="pushx-qty" data-tid="${tid}" value="${qty}" min="0" max="${rowMax}" ${hasFit ? '' : 'disabled'} style="width:4rem;background:#151c28;border:1px solid #2e3a4e;color:#e0e8f0;border-radius:3px;padding:2px 6px;text-align:center">
-        <button class="pushx-max link-btn" data-tid="${tid}" data-max="${rowMax}" ${hasFit ? '' : 'disabled'} style="margin-left:0.3rem;font-size:0.75rem">max</button>
+        <input type="number" class="freight-qty" data-tid="${tid}" value="${qty}" min="0" max="${rowMax}" ${hasFit ? '' : 'disabled'} style="width:4rem;background:#151c28;border:1px solid #2e3a4e;color:#e0e8f0;border-radius:3px;padding:2px 6px;text-align:center">
+        <button class="freight-max link-btn" data-tid="${tid}" data-max="${rowMax}" ${hasFit ? '' : 'disabled'} style="margin-left:0.3rem;font-size:0.75rem">max</button>
       </td>
-      <td class="pushx-row-vol" style="padding:0.5rem 0.5rem;color:#8899aa" ${volTitle}>${volText}</td>
-      <td class="pushx-row-price" style="padding:0.5rem 1rem;color:#8899aa" ${priceTitle}>${priceText}</td>`;
+      <td class="freight-row-vol" style="padding:0.5rem 0.5rem;color:#8899aa" ${volTitle}>${volText}</td>
+      <td class="freight-row-price" style="padding:0.5rem 1rem;color:#8899aa" ${priceTitle}>${priceText}</td>`;
     tbody.appendChild(tr);
   }
 
   tbody.addEventListener('input', (e) => {
-    const input = e.target.closest('.pushx-qty');
+    const input = e.target.closest('.freight-qty');
     if (!input) return;
-    pushxQty[input.dataset.tid] = Math.max(0, parseInt(input.value) || 0);
-    pushxUpdateTotals();
+    freightQty[input.dataset.tid] = Math.max(0, parseInt(input.value) || 0);
+    freightUpdateTotals();
   });
 
   tbody.addEventListener('click', (e) => {
-    const btn = e.target.closest('.pushx-max');
+    const btn = e.target.closest('.freight-max');
     if (!btn) return;
     const tid = btn.dataset.tid;
     const max = parseInt(btn.dataset.max) || 0;
-    const input = tbody.querySelector(`.pushx-qty[data-tid="${tid}"]`);
+    const input = tbody.querySelector(`.freight-qty[data-tid="${tid}"]`);
     if (input) input.value = max;
-    pushxQty[tid] = max;
-    pushxUpdateTotals();
+    freightQty[tid] = max;
+    freightUpdateTotals();
   });
 
-  $('#pushx-copy')?.addEventListener('click', async () => {
+  $('#freight-copy')?.addEventListener('click', async () => {
     // Build selected list: [{q, qty}]
     const selected = [];
     for (const tr of tbody.querySelectorAll('tr')) {
-      const input = tr.querySelector('.pushx-qty');
+      const input = tr.querySelector('.freight-qty');
       if (!input) continue;
       const qty = parseInt(input.value) || 0;
       if (!qty) continue;
@@ -6671,7 +6829,7 @@ function renderPushxTab() {
     } catch {
       alert(text);
     }
-    downloadBlob('pushx-shopping-list.txt', 'text/plain', text);
+    downloadBlob('freight-shopping-list.txt', 'text/plain', text);
 
     // Game clients cap multibuy-style pastes at 100 lines, so also split into
     // per-100-item files when the list runs longer.
@@ -6681,38 +6839,46 @@ function renderPushxTab() {
       const chunks = [];
       for (let i = 0; i < allLines.length; i += CHUNK_SIZE) chunks.push(allLines.slice(i, i + CHUNK_SIZE));
       chunks.forEach((chunk, idx) => {
-        setTimeout(() => downloadBlob(`pushx-shopping-list-part${idx + 1}.txt`, 'text/plain', chunk.join('\n')), idx * 150);
+        setTimeout(() => downloadBlob(`freight-shopping-list-part${idx + 1}.txt`, 'text/plain', chunk.join('\n')), idx * 150);
       });
     }
   });
 
-  $('#pushx-fill-priority')?.addEventListener('click', () => {
+  $('#freight-fill-priority')?.addEventListener('click', () => {
     // Reset all qtys, then fill by priority order (config order) until a limit is
     // hit. lastContractsScan.quotas is always in priority order. Ships without a
     // full fit volume and price are skipped — the same rows the table locks to 0.
-    pushxQty = pushxFillByPriority(lastContractsScan.quotas, pushxPriceCache, pushxOverQuota);
+    const route = freightSelectedRoute('import');
+    freightQty = freightFillByPriority(lastContractsScan.quotas, freightPriceCache, freightOverQuota, route.max_volume, route.max_collateral);
     // Sync inputs
-    for (const input of tbody.querySelectorAll('.pushx-qty')) {
-      input.value = pushxQty[input.dataset.tid] || 0;
+    for (const input of tbody.querySelectorAll('.freight-qty')) {
+      input.value = freightQty[input.dataset.tid] || 0;
     }
-    pushxUpdateTotals();
+    freightUpdateTotals();
   });
 
-  $('#pushx-clear')?.addEventListener('click', () => {
-    pushxQty = {};
-    for (const input of tbody.querySelectorAll('.pushx-qty')) input.value = 0;
-    pushxUpdateTotals();
+  $('#freight-clear')?.addEventListener('click', () => {
+    freightQty = {};
+    for (const input of tbody.querySelectorAll('.freight-qty')) input.value = 0;
+    freightUpdateTotals();
   });
 
-  $('#pushx-retry')?.addEventListener('click', () => pushxRetryFailed(orderedQuotas));
+  $('#freight-retry')?.addEventListener('click', () => freightRetryFailed(orderedQuotas));
 
-  $('#pushx-over-quota')?.addEventListener('change', (e) => {
-    pushxOverQuota = e.target.checked;
-    renderPushxTab();
+  freightBindQuote();
+  freightBindPaste();
+  $('#freight-route')?.addEventListener('change', (e) => {
+    freightSelectRoute('import', e.target.value);
+    freightUpdateTotals();
   });
 
-  pushxFetchPrices(orderedQuotas);
-  pushxUpdateTotals();
+  $('#freight-over-quota')?.addEventListener('change', (e) => {
+    freightOverQuota = e.target.checked;
+    renderFreightTab();
+  });
+
+  freightFetchPrices(orderedQuotas);
+  freightUpdateTotals();
 }
 
 // ============================================================

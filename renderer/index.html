@@ -66,7 +66,7 @@
           <button class="tab-btn" data-tab="working">Working</button>
           <button class="tab-btn" data-tab="contracts">Contracts</button>
           <button class="tab-btn" data-tab="acquisitions">Acquisitions</button>
-          <button class="tab-btn" data-tab="pushx">PushX</button>
+          <button class="tab-btn" data-tab="freight">Freight</button>
           <button class="tab-btn" data-tab="srp">SRP</button>
           <button class="tab-btn" data-tab="liquidation">Liquidation</button>
           <button class="tab-btn" data-tab="hooks-hubs">Hooks &amp; Hubs</button>
@@ -1146,7 +1146,7 @@
                   <span id="pib-opt-toon-status" class="muted"></span>
                 </div>
                 <div class="pib-opt-planets">
-                  <label>System <input id="pib-opt-system" type="text" placeholder="e.g. UEXO-Z — blank = all planets" spellcheck="false" autocomplete="off" style="width:16em" /></label>
+                  <label>System <input id="pib-opt-system" type="text" placeholder="e.g. P-ZMZV — blank = all planets" spellcheck="false" autocomplete="off" style="width:16em" /></label>
                   <span id="pib-opt-sys-hint" class="muted small">all planets</span>
                 </div>
                 <div id="pib-opt-toons" class="pib-opt-toons"></div>
@@ -1159,7 +1159,6 @@
                   <div class="pib-opt-params">
                     <label class="pib-opt-field">POCO export tax %<input id="pib-opt-poco" type="number" min="0" max="100" step="0.5" value="5" /></label>
                     <label class="pib-opt-field">Buyback % of Jita buy<input id="pib-opt-bb" type="number" min="0" max="100" step="1" value="90" /></label>
-                    <label class="pib-opt-field">Courier (PushX) M ISK / month<input id="pib-opt-courier" type="number" min="0" step="10" value="450" /></label>
                     <label class="pib-opt-field">Epithal hold m³<input id="pib-opt-epithal" type="number" min="1" step="500" value="45000" /></label>
                     <label class="pib-opt-field">DST hold m³<input id="pib-opt-dst" type="number" min="1" step="500" value="62500" /></label>
                   </div>
@@ -1563,7 +1562,7 @@
 
     <section id="tab-liquidation" class="tab">
       <h2>Liquidation</h2>
-      <p class="muted">Ship buyback Amarr&nbsp;→&nbsp;Jita (PushX courier) and sell it for more than the <strong>90% Jita buy</strong> we paid. Paste a courier contract to see per-item margin, liquidity and a dump-vs-list recommendation; track shipments in flight; and watch live Jita sell orders. Ranked by <strong>annualized ROI</strong> so ISK isn't locked into orders that aren't moving. <span class="muted">Shipments stored locally; orders live from ESI.</span></p>
+      <p class="muted">Ship buyback to Jita (Inordinate Logistics courier) and sell it for more than the <strong>90% Jita buy</strong> we paid. Paste a courier contract to see per-item margin, liquidity and a dump-vs-list recommendation; track shipments in flight; and watch live Jita sell orders. Ranked by <strong>annualized ROI</strong> so ISK isn't locked into orders that aren't moving. <span class="muted">Shipments stored locally; orders live from ESI.</span></p>
 
       <div id="liq-kpis" class="market-tiles"></div>
 
@@ -1579,7 +1578,7 @@
         <textarea id="liq-paste" rows="6" placeholder="Tritanium	1000000&#10;Vagabond	3&#10;…"></textarea>
         <div class="actions">
           <button id="liq-analyze-btn" type="button">Analyze</button>
-          <label class="market-chk"><input id="liq-rush" type="checkbox" /> Rush courier (+200m)</label>
+          <label class="market-chk">Courier route <select id="liq-route"></select></label>
           <label class="market-chk"><input id="liq-include-courier" type="checkbox" checked /> Include courier in cost basis</label>
           <button id="liq-create-shipment" type="button" class="secondary" disabled>Create shipment from this →</button>
           <span id="liq-analyze-status" class="muted"></span>
@@ -1664,8 +1663,8 @@
       <div id="acquisitions-root"></div>
     </section>
 
-    <section id="tab-pushx" class="tab">
-      <div id="pushx-root"></div>
+    <section id="tab-freight" class="tab">
+      <div id="freight-root"></div>
     </section>
 
     <section id="tab-hooks-hubs" class="tab">
@@ -1844,7 +1843,7 @@
   </div>
 
   <script src="parse-utils.js"></script>
-  <script src="pushx-utils.js"></script>
+  <script src="freight-utils.js"></script>
   <script src="acquisitions-utils.js"></script>
   <script src="hooks-hubs-utils.js"></script>
   <script src="calculator.js"></script>
