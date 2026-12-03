@@ -4,6 +4,17 @@ Full release history. The GitHub **release page** for each version shows only
 that version's notes (built from `RELEASE_NOTES.md`, which is replaced each
 release); this file keeps the running history.
 
+## v3.14.0 — Freight with Inordinate Logistics
+
+**Is it worth shipping to Jita?** Paste an in-game inventory into the Freight tab for a verdict, the profit
+after courier, Jita fees and buyback cost, and each item's profit.
+
+**Inordinate Logistics replaces PushX** on the Freight (formerly PushX), Liquidation and PI tabs, with its
+standard routes and rates built in. The old courier settings are dropped from saved configs.
+
+**P-ZMZV is home.** Acquisitions labels the home market P-ZMZV. Prices still come from the saved Home structure
+ID, so update it if it's the old Navy one.
+
 ## v3.13.0 — The tool now runs for ENRA
 
 **Breaking — sign in again.** Alliance Auth moved from the Naval Defence site to **auth.endlessrain.org**
