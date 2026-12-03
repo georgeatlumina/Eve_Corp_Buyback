@@ -95,7 +95,7 @@ function formatJaniceExport(hulls, items) {
 // ---------------------------------------------------------------------------
 
 // Fraction of a fit's required units that must already be in inventory before
-// the remainder is worth buying on the UEXO market. Constant by design.
+// the remainder is worth buying on the P-ZMZV market. Constant by design.
 const ACQ_MARKET_THRESHOLD = 0.8;
 
 const ACQ_MODES = {
@@ -284,14 +284,14 @@ function buildTargets(quotas, fitsById) {
  * @param {object|null} market - aaState.market (may be null if market not loaded)
  * @returns {{
  *   coverage: number,       // 0–1 fraction of module units held
- *   gapIsk: number,         // sum of short_qty × UEXO min_price for each missing item
+ *   gapIsk: number,         // sum of short_qty × P-ZMZV min_price for each missing item
  *   items: Array<{          // one row per item short
  *     type_id: string,
  *     need: number,
  *     have: number,
  *     short: number,
- *     price: number,        // UEXO min_price (0 if not in market)
- *     onMarket: boolean,    // true if UEXO has >= short qty
+ *     price: number,        // P-ZMZV min_price (0 if not in market)
+ *     onMarket: boolean,    // true if P-ZMZV has >= short qty
  *   }>
  * }}
  */

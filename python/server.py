@@ -5249,7 +5249,7 @@ def get_jita_buy_price(type_id: int, bust: bool = False):
 
 
 
-# Buyback items are shipped Amarr -> Jita (PushX courier) and sold. This block
+# Buyback items are shipped to Jita by courier and sold. This block
 # powers the three views: an analyzer (paste a courier contract -> per-item
 # margin + dump/list recommendation), courier-shipment tracking, and live
 # open Jita sell orders pulled from the corp's ESI market orders.
@@ -5351,11 +5351,35 @@ def _fetch_signals(type_ids, cfg, ua, on_progress=None):
     return out
 
 
+class FreightPasteRequest(BaseModel):
+    paste_text: str
+
+
+@app.post('/api/freight/paste')
+def freight_paste(req: FreightPasteRequest):
+    """Price an in-game inventory paste at Jita for the Freight tab's "is it worth
+    shipping" check. The maths is ``freightWorth`` in renderer/freight-utils.js."""
+    if not req.paste_text.strip():
+        raise HTTPException(400, 'paste_text is empty')
+    cfg = load_config()
+    try:
+        appraisal = appraise_items(req.paste_text, 'Jita 4-4', api_key=cfg.get('janice_api_key') or None)
+    except Exception as e:
+        raise HTTPException(502, f'Janice appraisal failed: {e}')
+    return {
+        'items': appraisal['items'],
+        'failures': appraisal['failures'],
+        'paid_pct': cfg['liquidation_buyback_fraction'] * 100,
+        'tax_pct': cfg['liquidation_sales_tax_pct'],
+        'broker_pct': cfg['liquidation_broker_fee_pct'],
+    }
+
+
 class LiquidationAnalyzeRequest(BaseModel):
     paste_text: Optional[str] = None
     janice_url: Optional[str] = None   # analyze straight from a contract's Janice title
     contract_id: Optional[int] = None  # echoed back so the UI can link the result
-    rush: bool = False
+    route: dict                        # a FREIGHT_ROUTES entry (renderer/freight-utils.js)
     include_courier: bool = True
 
 
@@ -5426,7 +5450,7 @@ def liquidation_analyze(req: LiquidationAnalyzeRequest):
             # Courier cost from this shipment's own Jita sell value.
             total_sell_value = sum(r['sell_unit'] * r['quantity'] for r in rows)
             total_vol = sum(r['unit_volume_m3'] * r['quantity'] for r in rows)
-            courier = liquidation.courier_cost(total_sell_value, total_vol, req.rush, cfg)
+            courier = liquidation.courier_cost(total_sell_value, total_vol, req.route)
             courier_total = courier['cost'] if req.include_courier else 0.0
 
             depth = {}
@@ -5441,7 +5465,6 @@ def liquidation_analyze(req: LiquidationAnalyzeRequest):
 
             result = liquidation.analyze_items(rows, cost_buy, history, depth, courier_total, cfg)
             result['courier'] = courier
-            result['rush'] = req.rush
             result['contract_id'] = req.contract_id
             result['appraisal'] = {
                 'code': appraisal.get('code'),
@@ -5572,19 +5595,15 @@ def _liq_mutate_store(mutate_fn):
 
 @app.get('/api/liquidation/shipments')
 def liquidation_shipments():
-    cfg = load_config()
     store, _sha, rc = _liq_read_store()
     return {
         'shipments': store['shipments'],
         'storage': 'github' if rc else 'local',
-        'accept_days': cfg.get('courier_accept_days', 3),
-        'deliver_days': cfg.get('courier_deliver_days', 3),
     }
 
 
 class ShipmentCreate(BaseModel):
     label: Optional[str] = ''
-    rush: bool = False
     notes: Optional[str] = ''
     items: list = []
     totals: dict = {}
@@ -6531,9 +6550,9 @@ _COURIER_PROBLEM = {'failed', 'rejected', 'deleted', 'reversed'}
 
 @app.get('/api/liquidation/courier-contracts')
 def liquidation_courier_contracts():
-    """The corp's ESI courier contracts (the real PushX shipments): active,
-    completed and recently failed, with assignee + route names resolved. The
-    provider configured in `courier_provider_name` is flagged per row."""
+    """The corp's ESI courier contracts (the real shipments): active,
+    completed and recently failed, with assignee + route names resolved. Our
+    provider (`liquidation.COURIER_PROVIDER`) is flagged per row."""
     cfg = load_config()
     ua = get_user_agent()
     token, corp_id, reason = _scope_token('esi-contracts.read_corporation_contracts.v1')
@@ -6573,7 +6592,7 @@ def liquidation_courier_contracts():
             return 'Home structure' if home_id and loc_id == int(home_id) else f'Citadel {loc_id}'
         return names.get(loc_id) or str(loc_id)
 
-    provider = (cfg.get('courier_provider_name') or '').strip().lower()
+    provider = liquidation.COURIER_PROVIDER.lower()
     out = []
     for c in couriers:
         assignee = names.get(int(c['assignee_id'])) if c.get('assignee_id') else None
@@ -6592,7 +6611,7 @@ def liquidation_courier_contracts():
             'bucket': bucket,
             'title': c.get('title') or '',
             'assignee': assignee,
-            'is_provider': bool(provider and assignee and provider in assignee.lower()),
+            'is_provider': bool(assignee and provider in assignee.lower()),
             'acceptor': names.get(int(c['acceptor_id'])) if c.get('acceptor_id') else None,
             'start': loc_name(c.get('start_location_id')),
             'end': loc_name(c.get('end_location_id')),
@@ -6616,7 +6635,7 @@ def liquidation_courier_contracts():
         'active_reward': sum((c['reward'] or 0) for c in out if c['bucket'] == 'active'),
     }
     return {'configured': True, 'contracts': out, 'totals': totals,
-            'provider_name': cfg.get('courier_provider_name') or ''}
+            'provider_name': liquidation.COURIER_PROVIDER}
 
 
 # ----------------------- Contracts scan (alliance + public) -----------------------

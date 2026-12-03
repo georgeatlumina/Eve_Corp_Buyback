@@ -3,7 +3,7 @@
 Two concerns live here, both IO-light:
 
 * **Store** (`load_store`/`save_store` + CRUD) — on-disk record of courier
-  shipments (one per pasted PushX contract), mirroring the `pinned.py` pattern:
+  shipments (one per pasted courier contract), mirroring the `pinned.py` pattern:
   JSON under ``AUTH_DIR``, chmod 600, corrupt-tolerant, keyed upsert.
 * **Decision engine** (`courier_cost`, `analyze_items`) — pure functions that
   turn per-item Jita sell + cost-basis buy prices + ESI liquidity into a recommended action
@@ -12,6 +12,7 @@ Two concerns live here, both IO-light:
   fetches prices/history and passes them in, exactly like `validate.py`.
 """
 import json
+import math
 import os
 import time
 import uuid
@@ -70,7 +71,7 @@ def save_store_local(store):
     return store
 
 
-_SHIPMENT_EDITABLE = {'label', 'status', 'delivered_at', 'notes', 'rush'}
+_SHIPMENT_EDITABLE = {'label', 'status', 'delivered_at', 'notes'}
 
 
 def apply_add(store, shipment):
@@ -107,29 +108,26 @@ def apply_remove(store, shipment_id):
 
 # ----------------------------- courier cost -----------------------------
 
-def courier_cost(collateral, volume_m3, rush, cfg):
-    """PushX courier price for a shipment. See the in-app rate-card blurb.
+# The courier corp, matched against ESI contract assignees.
+COURIER_PROVIDER = 'Inordinate Logistics'
 
-    base + one step fee per (whole) collateral step above the free ceiling
-    + rush fee. Returns ``{cost, base, collateral_fee, rush_fee, over_volume}``.
+
+def courier_cost(collateral, volume_m3, route):
+    """Courier reward for a shipment on ``route`` (one entry of FREIGHT_ROUTES in
+    renderer/freight-utils.js, whose ``freightCost`` this mirrors).
+
+    base + per-m3 rate + a percentage of collateral, rounded up to the next 1M ISK.
+    Returns ``{cost, route, max_volume_m3, over_volume}``.
     """
-    base = float(cfg.get('courier_base_isk') or 0)
-    free = float(cfg.get('courier_collateral_free_isk') or 0)
-    step = float(cfg.get('courier_collateral_step_isk') or 0) or 1
-    step_fee = float(cfg.get('courier_collateral_step_fee_isk') or 0)
-    rush_fee = float(cfg.get('courier_rush_fee_isk') or 0) if rush else 0.0
-    max_vol = float(cfg.get('courier_max_volume_m3') or 0)
-
-    over = max(0.0, float(collateral or 0) - free)
-    import math
-    steps = math.ceil(over / step) if over > 0 else 0
-    collateral_fee = steps * step_fee
+    collateral, volume_m3 = float(collateral or 0), float(volume_m3 or 0)
+    raw = (route['base'] + route['per_m3'] * volume_m3
+           + route['collateral_pct'] / 100 * collateral)
+    cost = max(1, math.ceil(round(raw) / 1_000_000)) * 1_000_000 if volume_m3 or collateral else 0
     return {
-        'cost': base + collateral_fee + rush_fee,
-        'base': base,
-        'collateral_fee': collateral_fee,
-        'rush_fee': rush_fee,
-        'over_volume': bool(max_vol and float(volume_m3 or 0) > max_vol),
+        'cost': cost,
+        'route': f"{route['from']} → {route['to']}",
+        'max_volume_m3': route['max_volume'],
+        'over_volume': volume_m3 > route['max_volume'],
     }
 
 

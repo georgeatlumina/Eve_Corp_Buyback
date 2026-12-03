@@ -1068,7 +1068,7 @@
         total: wipVal('pib-opt-total'), tax: wipVal('pi-tax'),
         calcItem: wipVal('pib-calc-item'), calcQty: wipVal('pib-calc-qty'),
         params: optParams ? { ...optParams } : null,
-        valuation: ['pib-opt-poco', 'pib-opt-bb', 'pib-opt-courier', 'pib-opt-epithal', 'pib-opt-dst'].reduce((o, id) => (o[id] = wipVal(id), o), {}),
+        valuation: ['pib-opt-poco', 'pib-opt-bb', 'pib-opt-epithal', 'pib-opt-dst'].reduce((o, id) => (o[id] = wipVal(id), o), {}),
         toons: optToons.map((t) => ({ ...t })),
       };
       localStorage.setItem(PIB_WIP_KEY, JSON.stringify(wip));
@@ -1316,7 +1316,7 @@
 
   function readValuationParams() {
     const g = (id, d) => { const e = $('#' + id); return e ? (parseFloat(e.value) || d) : d; };
-    return { poco: g('pib-opt-poco', 5) / 100, bb: g('pib-opt-bb', 90) / 100, courierMonth: g('pib-opt-courier', 450) * 1e6 };
+    return { poco: g('pib-opt-poco', 5) / 100, bb: g('pib-opt-bb', 90) / 100 };
   }
   function iskFmt(n) {
     const s = n < 0 ? '-' : ''; n = Math.abs(n);
@@ -1356,11 +1356,14 @@
     // CCP adjusted prices — server gives the taxable base per final unit; the rate
     // stays a live UI input. Fall back to a flat % of final value if the base is absent.
     const pocoDay = optLastPocoBase != null ? outDay * optLastPocoBase * v.poco : baseDay * v.poco;
-    const courierDay = v.courierMonth / 30;
+    // One courier contract a month to Jita, priced on the final product's volume and value.
+    const route = freightSelectedRoute('export');
+    const courierMonth = freightCost(route, outDay * 30 * (TIER_VOL[tierOf(calcItem)] || 0), baseDay * 30);
+    const courierDay = courierMonth / 30;
     const rows = [
       ['Jita buy (gross)', baseDay],
       [`Corp buyback (${Math.round(v.bb * 100)}%)`, baseDay * v.bb - pocoDay],
-      ['Direct export to Jita (PushX)', baseDay - pocoDay - courierDay],
+      ['Direct export to Jita (courier)', baseDay - pocoDay - courierDay],
     ];
     const tr = ([label, perDay]) => `<tr><td>${escapeHtml(label)}</td><td>${iskFmt(perDay)}</td><td>${iskFmt(perDay * 30)}</td></tr>`;
     const pocoNote = optLastPocoBase != null
@@ -1372,7 +1375,7 @@
         <thead><tr><th></th><th>ISK / day</th><th>ISK / month</th></tr></thead>
         <tbody>${rows.map(tr).join('')}</tbody>
       </table>
-      <div class="muted pib-opt-vnote">${pocoNote}, applied to buyback &amp; export; PushX courier ${iskFmt(v.courierMonth)}/mo on direct export only. Month = 30 days.</div>`;
+      <div class="muted pib-opt-vnote">${pocoNote}, applied to buyback &amp; export; ${FREIGHT_PROVIDER} courier (${escapeHtml(freightRouteLabel(route))}) ${iskFmt(courierMonth)}/mo on direct export only. Month = 30 days.</div>`;
   }
 
   // ---- save / recall optimizer plans in local app storage (localStorage) ----
@@ -1414,7 +1417,6 @@
     if (plan.valuation) {
       $('#pib-opt-poco').value = +(plan.valuation.poco * 100).toFixed(2);
       $('#pib-opt-bb').value = Math.round(plan.valuation.bb * 100);
-      $('#pib-opt-courier').value = plan.valuation.courierMonth / 1e6;
       optPocoTouched = true;
     }
     if (plan.logistics) {
@@ -1582,7 +1584,7 @@
     $('#pib-opt-run').addEventListener('click', optimizeNow);
     $('#pib-opt-out').addEventListener('click', (e) => { if (e.target.closest('#pib-opt-cc-copy')) copyCommandCentres(); });
     // Auto-persist work-in-progress as the user edits the optimizer inputs.
-    ['pi-system', 'pib-opt-system', 'pib-opt-total', 'pi-tax', 'pib-opt-poco', 'pib-opt-bb', 'pib-opt-courier', 'pib-opt-epithal', 'pib-opt-dst', 'pib-calc-qty']
+    ['pi-system', 'pib-opt-system', 'pib-opt-total', 'pi-tax', 'pib-opt-poco', 'pib-opt-bb', 'pib-opt-epithal', 'pib-opt-dst', 'pib-calc-qty']
       .forEach((id) => $('#' + id)?.addEventListener('input', saveWipDebounced));
     $('#pib-opt-params')?.addEventListener('input', saveWipDebounced);
     $('#pib-opt-params')?.addEventListener('change', saveWipDebounced);
@@ -1612,7 +1614,7 @@
       optTotalFromToons();
     });
     // valuation tweaks re-render the value table from the cached price (no re-fetch)
-    ['pib-opt-poco', 'pib-opt-bb', 'pib-opt-courier'].forEach((id) => {
+    ['pib-opt-poco', 'pib-opt-bb'].forEach((id) => {
       $('#' + id).addEventListener('input', () => {
         if (id === 'pib-opt-poco') optPocoTouched = true;
         if (optResult && !optResult.error && optLastBuy != null) renderValue(optResult, optLastBuy);

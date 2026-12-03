@@ -1,9 +1,9 @@
 // ====================== Liquidation tab ======================
-// Ship buyback Amarr -> Jita (PushX courier) and sell it for more than the 90%
+// Ship buyback to Jita by courier (see freight-utils.js) and sell it for more than the 90%
 // Jita buy we paid (cost basis market is configurable; Jita by default). Three sub-views:
 //   1. Analyze / Plan — paste a courier contract, get per-item margin +
 //      liquidity + a dump-vs-list recommendation ranked by annualized ROI.
-//   2. Shipments — courier contracts in flight (auto PushX cost + ETA).
+//   2. Shipments — courier contracts in flight (auto courier cost + ETA).
 //   3. Open orders — live Jita corp sell orders from ESI, with staleness flags.
 //
 // Loaded after app.js; relies on its globals: $, $$, API, formatIsk,
@@ -14,7 +14,6 @@
     analysis: null,
     analyzing: false,
     shipments: [],
-    shipmentsMeta: { accept_days: 3, deliver_days: 3, storage: 'local' },
     shipmentsLoaded: false,
     orders: null,
     ordersLoaded: false,
@@ -103,7 +102,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           paste_text: paste,
-          rush: $('#liq-rush').checked,
+          route: freightSelectedRoute('export'),
           include_courier: $('#liq-include-courier').checked,
         }),
       });
@@ -134,14 +133,14 @@
     const t = a.totals;
     const c = a.courier || {};
     const ba = t.by_action || {};
-    const overVol = c.over_volume ? ` <span class="liq-warn">⚠ over ${nfmt(Math.round((c.max_volume_m3 || 360000)))} m³ — split shipment</span>` : '';
+    const overVol = c.over_volume ? ` <span class="liq-warn">⚠ over ${nfmt(Math.round((c.max_volume_m3)))} m³ — split shipment</span>` : '';
     summary.innerHTML = `
       <div class="liq-summary-tiles">
         <div class="market-tile"><div class="market-tile-val">${nfmt(t.items)}</div><div class="market-tile-label">items · ${nfmt(t.quantity)} units</div></div>
         <div class="market-tile"><div class="market-tile-val">${mIsk(t.sell_value)}</div><div class="market-tile-label">Jita sell value</div></div>
         <div class="market-tile"><div class="market-tile-val">${mIsk(t.cost_basis)}</div><div class="market-tile-label">cost basis (90% Jita buy + courier)</div></div>
         <div class="market-tile"><div class="market-tile-val ${t.list_net >= 0 ? 'liq-pos' : 'liq-neg'}">${mIsk(t.list_net)}</div><div class="market-tile-label">net if all listed</div></div>
-        <div class="market-tile"><div class="market-tile-val">${mIsk(c.cost)}</div><div class="market-tile-label">courier${a.rush ? ' (rush)' : ''}${overVol}</div></div>
+        <div class="market-tile"><div class="market-tile-val">${mIsk(c.cost)}</div><div class="market-tile-label">courier${overVol}</div></div>
         <div class="market-tile"><div class="market-tile-val">${nfmt(Math.round(t.total_volume_m3))} m³</div><div class="market-tile-label">volume</div></div>
       </div>
       <div class="liq-action-breakdown">
@@ -223,7 +222,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          label, rush: !!a.rush, items: a.items, totals: a.totals, courier: a.courier,
+          label, items: a.items, totals: a.totals, courier: a.courier,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -247,8 +246,7 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       liq.shipments = data.shipments || [];
-      liq.shipmentsMeta = { accept_days: data.accept_days, deliver_days: data.deliver_days, storage: data.storage };
-      liq.shipmentsLoaded = true;
+            liq.shipmentsLoaded = true;
       renderShipments();
       renderKpis();
       if (status) status.textContent = `${liq.shipments.length} shipment(s) · stored ${data.storage === 'github' ? 'on GitHub (shared)' : 'locally'}`;
@@ -264,7 +262,7 @@
       root.innerHTML = '<p class="muted">No shipments yet. Analyze a courier contract and click “Create shipment”.</p>';
       return;
     }
-    const transit = (liq.shipmentsMeta.accept_days + liq.shipmentsMeta.deliver_days) || 6;
+    const transit = FREIGHT_ACCEPT_DAYS + FREIGHT_DELIVER_DAYS;
     root.innerHTML = liq.shipments.map((s) => {
       const t = s.totals || {};
       const c = s.courier || {};
@@ -282,7 +280,6 @@
             <span class="liq-ship-label">${escapeHtml(s.label || '(unlabelled)')}</span>
             <span class="liq-pill liq-status-${s.status}">${s.status.replace('_', ' ')}</span>
             <span class="muted small">${etaTxt}</span>
-            ${s.rush ? '<span class="liq-pill liq-dump">rush</span>' : ''}
             ${overVol}
           </div>
           <div class="liq-ship-stats">
@@ -376,7 +373,7 @@
 
     let rows = data.contracts || [];
     if (liq.courierFilter) rows = rows.filter((c) => c.bucket === liq.courierFilter);
-    // Default to the configured provider (Push Industries) only; the rest are
+    // Default to our courier provider only; the rest are
     // internal hauls / other couriers and just add noise for liquidation.
     const anyProvider = rows.some((c) => c.is_provider);
     if (!liq.courierAllProviders && anyProvider) rows = rows.filter((c) => c.is_provider);
@@ -404,7 +401,7 @@
           <td>${fmtDate(c.date_completed || c.date_accepted)}</td>
           <td>${action}</td>
         </tr>`;
-      }).join('') : `<tr><td colspan="${cols.length}" class="muted market-empty">No ${liq.courierFilter || ''}${!liq.courierAllProviders ? ' Push Industries' : ''} courier contracts.</td></tr>`;
+      }).join('') : `<tr><td colspan="${cols.length}" class="muted market-empty">No ${liq.courierFilter || ''}${!liq.courierAllProviders ? ` ${FREIGHT_PROVIDER}` : ''} courier contracts.</td></tr>`;
     }
     tbody?.querySelectorAll('button[data-analyze]').forEach((b) => b.addEventListener('click', () => analyzeFromContract(b.dataset.analyze, b.dataset.code)));
   }
@@ -425,7 +422,7 @@
         body: JSON.stringify({
           janice_url: `https://janice.e-351.com/a/${code}`,
           contract_id: Number(contractId),
-          rush: $('#liq-rush').checked,
+          route: freightSelectedRoute('export'),
           include_courier: $('#liq-include-courier').checked,
         }),
       });
@@ -537,7 +534,7 @@
     const inflightCourier = inflight.reduce((a, s) => a + ((s.courier || {}).cost || 0), 0);
     const tiles = [
       ['In-flight shipments', `${inflight.length}`, `${mIsk(inflightValue)} sell value`],
-      ['Courier in flight', mIsk(inflightCourier), 'PushX fees committed'],
+      ['Courier in flight', mIsk(inflightCourier), 'courier fees committed'],
     ];
     if (liq.orders && liq.orders.configured) {
       const t = liq.orders.totals || {};
@@ -689,6 +686,8 @@
     renderKpis();
   }
 
+  $('#liq-route').innerHTML = freightRouteOptions(freightRoutesFor('export'), freightSelectedRoute('export'));
+  $('#liq-route').addEventListener('change', (e) => freightSelectRoute('export', e.target.value));
   $('#liq-analyze-btn')?.addEventListener('click', runAnalyze);
   $('#liq-create-shipment')?.addEventListener('click', createShipment);
   $('#liq-shipments-refresh')?.addEventListener('click', () => loadShipments(true));

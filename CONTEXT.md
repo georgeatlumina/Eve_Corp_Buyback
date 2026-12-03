@@ -222,7 +222,7 @@ that takes a pasted EVE inventory (or any multibuy list) and splits it into
 renderer feature — **no new endpoint**. The doctrine set is the union of every
 item across every fit in the **Market Readiness scan** (`readinessState.scan` in
 localStorage, read as a cross-script global — the same source the Market
-doctrine lens and PushX use), matched by normalised (trim / lowercase /
+doctrine lens and Freight use), matched by normalised (trim / lowercase /
 whitespace-collapsed) name since EVE emits the same spelling on both sides.
 The paste parser handles tab-separated inventory rows (`Name⇥Qty⇥Group⇥…`),
 `Name xN` multibuy, and bare names, summing duplicate stacks; output is sorted
@@ -509,16 +509,16 @@ daily archives accumulate.
 
 ### Liquidation tab (`/api/liquidation/*`)
 
-The buyback pipeline pays contractors **90% of the Amarr buy price** and leaves
-the goods in the home structure. The Liquidation tab manages turning that
-inventory back into ISK by shipping it to Jita (PushX courier) and selling it
+The buyback pipeline pays contractors **90% of the Jita buy price** and leaves
+the goods in the home structure (P-ZMZV). The Liquidation tab manages turning that
+inventory back into ISK by shipping it to Jita (Inordinate Logistics courier) and selling it
 for more than it cost. Three sub-views:
 
 1. **Analyze / Plan.** Paste a courier contract, or one-click **Analyze →** a
    courier contract straight from its title (the title is a Janice appraisal
    URL). Items are resolved via Janice (type_ids + packaged volume), then priced
    from the **live Jita ESI order book** (best sell / best buy — range-aware for
-   buy orders), with the cost basis from `90% × Janice Amarr buy` and days-to-sell
+   buy orders), with the cost basis from `90% × Janice Jita buy` and days-to-sell
    from **real ESI traded volume**. `liquidation.analyze_row` produces, per item,
    the net margin listing vs dumping (net of Jita broker fee + sales tax +
    allocated courier), and a recommendation — `list` (with the shortest
@@ -529,13 +529,13 @@ for more than it cost. Three sub-views:
    CSV/TXT; each item has a slide-out detail chart (ESI price+volume history +
    live book).
 
-2. **Shipments.** Live ESI **courier contracts** (filtered to the configured
-   provider, "Push Industries", by default) bucketed active/completed/failed,
+2. **Shipments.** Live ESI **courier contracts** (filtered to our
+   provider, "Inordinate Logistics", by default) bucketed active/completed/failed,
    plus a **tracked-shipment board** — the board is one JSON doc stored on the
    **market-history GitHub repo** (`liquidation/shipments.json`, shared across
    admins, SHA-checked writes via the existing Contents-API helpers) with a local
-   file as cache/fallback. PushX courier cost is computed from the rate card
-   (base + collateral steps + rush).
+   file as cache/fallback. Courier cost comes from the chosen route in
+   `renderer/freight-utils.js` (per m³ + % of collateral, rounded up to 1M ISK).
 
 3. **Open orders.** The corp's live Jita **sell** orders (ESI, needs
    `esi-markets.read_corporation_orders.v1` + Accountant/Trader role), enriched
@@ -545,7 +545,7 @@ for more than it cost. Three sub-views:
 
 The design bias: rank by **ISK velocity** (annualized ROI) not raw margin, so a
 thin-but-fast flip beats a fat-but-stuck listing. Prices are live ESI (needed
-anyway for liquidity); only the Amarr cost basis and item resolution use Janice.
+anyway for liquidity); only the Jita cost basis and item resolution use Janice.
 
 ## Data & persistence
 
