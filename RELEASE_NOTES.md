@@ -1,41 +1,32 @@
-# v3.13.0 — The tool now runs for ENRA
+# v3.14.0 — Freight with Inordinate Logistics
 
-This release moves the tool from Naval Defence to **EndlessRain [ENRA]**. Read this before you update:
-the sign-in site, the alliance setup and some defaults have all changed.
+Courier contracts now use **Inordinate Logistics** instead of PushX, and the Freight tab can tell you whether
+a pile of loot is worth shipping to Jita.
 
-## Sign in again — the auth site has moved
+## Is it worth shipping to Jita?
 
-Doctrines, Market Readiness and SRP now use Alliance Auth at **auth.endlessrain.org**. Your old
-sign-in was for a different site and won't carry over, so open the **Auth** tab and sign in once. After
-that the session is remembered as before.
+Copy items from your in-game inventory, paste them into the **Freight** tab and click **Check**. You get a
+straight verdict, plus:
 
-## One alliance: ENRA
+- The profit after the courier reward, Jita fees and what you paid (90% of Jita buy unless you change it).
+- Each item's profit, worst first, and what you'd make without the loss-makers.
+- A warning if the load is too big for one contract.
 
-The NLDF / NLDO split is gone. There's one alliance, ENRA, so:
+It uses the best current Jita price for the whole stack, so a very large stack may sell for less. Leave
+blueprint copies out, as they may be priced as originals.
 
-- The **Build Planner** no longer asks which alliance a build is for. Older builds saved under NLDO now
-  count as ENRA.
-- **Build Overview** drops its alliance filter and legend entry.
-- **Doctrine Stock** shows ENRA's snapshot.
+## Inordinate Logistics replaces PushX
 
-## ENRA is the default corporation
+- The **PushX** tab is now **Freight**. Pick a route and it works out the reward for you.
+- The **Liquidation** tab and **PI** planner use the same rates, so their courier costs will change.
+- Make the contract private to Inordinate Logistics: 7 days to expire, 3 days to complete, and the Janice
+  link in the description.
+- Rush routes aren't included. Use the **Open calculator** button for those.
 
-**Corporation ID** now defaults to ENRA (539000123). If yours was blank it's filled in for you. If you had
-a different corp saved, that's left alone, so check **Config → Corporation ID** if you moved over from
-Naval Defence.
+## Check your home structure
 
-## Shared quota and stock repos start empty
-
-Quotas, Doctrine Stock, builds and the stockpile now sync from ENRA's own repos, which start empty. Until an
-admin pushes quotas and runs a Contracts scan, Doctrine Stock will say nothing has been published yet.
-That's expected. If you got a new Config export from your admin, import it so the repo addresses are
-right.
-
-## Smaller changes
-
-- The app, its windows and the splash screen are now titled **ENRA Management Tool**. Your settings,
-  logins and updates aren't affected: the installed app keeps its existing name and data folder.
-- The SRP tab no longer links to the Navy wiki. The payout maths is unchanged.
+**Acquisitions** now labels the home market P-ZMZV. Prices still come from the structure saved in **Config →
+Home structure ID**, so update that if yours is still the old Navy one.
 
 ---
 
